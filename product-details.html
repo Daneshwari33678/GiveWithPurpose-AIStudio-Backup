@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | GiveWithPurpose</title>
+    <link rel="stylesheet" href="product-details.css">
+</head>
+
+<body>
+
+    <header class="details-header">
+        <a href="index.html" class="back-link">← Back to Marketplace</a>
+        <h2>GiveWithPurpose</h2>
+    </header>
+
+    <main class="product-container">
+
+        <section class="product-image-section">
+            <div class="product-image" id="productImage">
+                📘
+            </div>
+            <p class="image-caption">Give pre-loved items a new story.</p>
+        </section>
+
+        <section class="product-info">
+
+            <p class="category" id="productCategory"></p>
+
+            <h1 id="productName">Product Name</h1>
+
+            <div class="rating" id="productRating">
+                No ratings yet
+            </div>
+
+            <h2 class="price" id="productPrice"></h2>
+
+            <div class="divider"></div>
+
+            <h3>About this item</h3>
+            <p id="productDescription">
+                No description provided by the seller yet.
+            </p>
+
+            <div class="condition-box">
+                <strong>Condition:</strong>
+                <span id="productCondition">Not specified</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <h3>Seller information</h3>
+
+            <div class="seller-box">
+                <div class="seller-avatar" id="sellerInitial">P</div>
+
+                <div>
+                    <strong id="sellerName">Seller</strong>
+                    <p id="sellerTransactions">0 successful transactions</p>
+                </div>
+            </div>
+
+           <div class="product-actions">
+    <button class="buy-btn" id="buyButton">
+        Buy Now
+    </button>
+
+   
+
+    <button class="contact-btn" id="contactButton">
+        Contact Seller
+    </button>
+</div>
+
+            <div class="seller-contact-card" id="sellerContactCard" style="display:none;">
+                <div class="seller-contact-header">
+                    <h4>Seller Contact Details</h4>
+                    <button type="button" class="seller-contact-close" id="closeSellerContact" aria-label="Close contact details">×</button>
+                </div>
+                <div id="sellerContactBody"></div>
+            </div>
+</div>
+
+        </section>
+
+    </main>
+
+    <section class="reviews-section">
+        <h2>Customer Reviews</h2>
+        <div id="reviewsContainer">
+            <p>No reviews yet. Be the first to review this item!</p>
+        </div>
+    </section>
+<div class="review-form">
+    <h3>Write a Review</h3>
+
+    <select id="reviewRating">
+        <option value="5">★★★★★ - Excellent</option>
+        <option value="4">★★★★ - Good</option>
+        <option value="3">★★★ - Average</option>
+        <option value="2">★★ - Poor</option>
+        <option value="1">★ - Very Poor</option>
+    </select>
+
+    <textarea id="reviewText"
+        placeholder="Share your experience..."></textarea>
+
+    <button id="submitReviewButton">Submit Review</button>
+    <p id="reviewMessage"></p>
+</div>
+    <script type="module">
+    import { auth, db } from "./firebase.js";
+    import {
+        collection,
+        addDoc,
+        getDocs,
+        getDoc,
+        doc,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+        const productData = sessionStorage.getItem("selectedProduct");
+
+        if (!productData) {
+            document.body.innerHTML = `
+                <h2>Product not found</h2>
+                <a href="index.html">Return to marketplace</a>
+            `;
+        } else {
+
+            const product = JSON.parse(productData);
+
+            const productImage = document.getElementById("productImage");
+
+if (product.photo) {
+    productImage.innerHTML = `<img src="${product.photo}" alt="${product.name}">`;
+} else {
+    productImage.textContent = product.icon || "📦";
+}
+            document.getElementById("productCategory").textContent =
+                product.category || "Item";
+
+            document.getElementById("productName").textContent =
+                product.name;
+
+            document.getElementById("productPrice").textContent =
+                "₹" + product.price;
+
+            document.getElementById("productDescription").textContent =
+                product.description || "No description provided by the seller yet.";
+
+            document.getElementById("productCondition").textContent =
+                product.condition || "Not specified";
+
+            document.getElementById("sellerName").textContent =
+                product.seller;
+
+            document.getElementById("sellerInitial").textContent =
+                product.seller.charAt(0).toUpperCase();
+
+            document.getElementById("sellerTransactions").textContent =
+                (product.transactions || 0) + " successful transactions";
+
+            const reviews = product.reviews || [];
+
+            document.getElementById("productRating").textContent =
+                reviews.length > 0
+                ? "★ " + (
+                    reviews.reduce((sum, review) => sum + review.rating, 0) /
+                    reviews.length
+                  ).toFixed(1) + " / 5 (" + reviews.length + " reviews)"
+                : "No ratings yet";
+
+            const reviewsContainer =
+                document.getElementById("reviewsContainer");
+
+            if (reviews.length > 0) {
+                reviewsContainer.innerHTML = reviews.map(review => `
+                    <div class="review-card">
+                        <strong>${review.name}</strong>
+                        <p>★ ${review.rating} / 5</p>
+                        <p></p>
+                    </div>
+                `).join("");
+
+                reviews.forEach((review, index) => {
+                    reviewsContainer.children[index]
+                        .lastElementChild.textContent = review.comment;
+                });
+            }
+
+            const contactButton = document.getElementById("contactButton");
+            const sellerContactCard = document.getElementById("sellerContactCard");
+            const sellerContactBody = document.getElementById("sellerContactBody");
+            const closeSellerContact = document.getElementById("closeSellerContact");
+
+            function addContactRow(label, valueText, href, copyable) {
+                const row = document.createElement("div");
+                row.className = "seller-contact-row";
+
+                const labelEl = document.createElement("span");
+                labelEl.className = "seller-contact-label";
+                labelEl.textContent = label;
+
+                const valWrap = document.createElement("div");
+                valWrap.className = "seller-contact-value";
+
+                if (href) {
+                    const link = document.createElement("a");
+                    link.href = href;
+                    link.textContent = valueText;
+                    valWrap.appendChild(link);
+                } else {
+                    const span = document.createElement("span");
+                    span.textContent = valueText;
+                    valWrap.appendChild(span);
+                }
+
+                if (copyable) {
+                    const copyBtn = document.createElement("button");
+                    copyBtn.type = "button";
+                    copyBtn.className = "copy-contact-btn";
+                    copyBtn.textContent = "Copy";
+                    copyBtn.addEventListener("click", async () => {
+                        try {
+                            await navigator.clipboard.writeText(valueText);
+                            copyBtn.textContent = "Copied";
+                            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+                        } catch {
+                            copyBtn.textContent = "Copy";
+                        }
+                    });
+                    valWrap.appendChild(copyBtn);
+                }
+
+                row.append(labelEl, valWrap);
+                sellerContactBody.appendChild(row);
+            }
+
+            let resolvedContact = {
+                name: product.seller || "Community Seller",
+                city: product.city || "",
+                email: product.sellerEmail || "",
+                phone: product.sellerPhone || ""
+            };
+            let contactLookedUp = false;
+
+            function renderSellerContact() {
+                sellerContactBody.innerHTML = "";
+                addContactRow("Seller", resolvedContact.name, null, false);
+                if (resolvedContact.city) {
+                    addContactRow("Location", resolvedContact.city, null, false);
+                }
+                if (resolvedContact.email) {
+                    const isValidEmail = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(resolvedContact.email);
+                    addContactRow("Email", resolvedContact.email, isValidEmail ? `mailto:${resolvedContact.email}` : null, true);
+                }
+                if (resolvedContact.phone) {
+                    const cleanTel = resolvedContact.phone.replace(/[^0-9+]/g, "");
+                    addContactRow("Phone", resolvedContact.phone, cleanTel ? `tel:${cleanTel}` : null, true);
+                }
+                if (!resolvedContact.email && !resolvedContact.phone) {
+                    const note = document.createElement("p");
+                    note.className = "seller-contact-note";
+                    note.textContent = "Direct email or phone was not provided for this listing. You can still proceed with Buy Now.";
+                    sellerContactBody.appendChild(note);
+                } else {
+                    const note = document.createElement("p");
+                    note.className = "seller-contact-note";
+                    note.textContent = "Reach out directly to confirm item availability or pickup details.";
+                    sellerContactBody.appendChild(note);
+                }
+            }
+
+            closeSellerContact.addEventListener("click", () => {
+                sellerContactCard.style.display = "none";
+                contactButton.textContent = "Contact Seller";
+            });
+
+            contactButton.addEventListener("click", async () => {
+                const isVisible = sellerContactCard.style.display === "block";
+                if (isVisible) {
+                    sellerContactCard.style.display = "none";
+                    contactButton.textContent = "Contact Seller";
+                    return;
+                }
+
+                sellerContactCard.style.display = "block";
+                contactButton.textContent = "Hide Contact";
+
+                if (!contactLookedUp && product.sellerUid && db && (!resolvedContact.email || !resolvedContact.city)) {
+                    contactLookedUp = true;
+                    sellerContactBody.textContent = "Loading seller contact...";
+                    try {
+                        const userSnap = await getDoc(doc(db, "users", product.sellerUid));
+                        if (userSnap.exists()) {
+                            const u = userSnap.data();
+                            if (!resolvedContact.email && u.email) resolvedContact.email = u.email;
+                            if (!resolvedContact.city && u.city) resolvedContact.city = u.city;
+                            if (!resolvedContact.phone && u.phone) resolvedContact.phone = u.phone;
+                        }
+                    } catch {
+                        // Ignore if user profile read is restricted by security rules
+                    }
+                }
+
+                renderSellerContact();
+                sellerContactCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            });
+                document.getElementById("buyButton")
+    .addEventListener("click", () => {
+        sessionStorage.setItem("selectedProduct", JSON.stringify(product));
+        window.location.href = "checkout.html";
+    });// Load existing reviews
+async function loadReviews() {
+    if (!db) return;
+
+    const reviewRef = collection(
+    db, "productReviews", product.id || product.name, "reviews"
+);
+    const snapshot = await getDocs(reviewRef);
+
+    const reviewsContainer = document.getElementById("reviewsContainer");
+    reviewsContainer.innerHTML = "";
+
+    let total = 0;
+
+    snapshot.forEach((doc) => {
+        const review = doc.data();
+        total += Number(review.rating);
+
+        const card = document.createElement("div");
+        card.className = "review-card";
+
+        const name = document.createElement("strong");
+        name.textContent = review.name;
+
+        const rating = document.createElement("p");
+        rating.textContent = "★ " + review.rating + " / 5";
+
+        const comment = document.createElement("p");
+        comment.textContent = review.comment;
+
+        card.append(name, rating, comment);
+        reviewsContainer.appendChild(card);
+    });
+
+    document.getElementById("productRating").textContent =
+        snapshot.size
+            ? "★ " + (total / snapshot.size).toFixed(1) +
+              " / 5 (" + snapshot.size + " reviews)"
+            : "No ratings yet";
+
+    if (snapshot.empty) {
+        reviewsContainer.textContent = "No reviews yet. Be the first to review this item!";
+    }
+}
+
+// Submit a review
+document.getElementById("submitReviewButton")
+    .addEventListener("click", async () => {
+        if (!auth || !db) {
+            alert("Firebase is not configured. Set FIREBASE_API_KEY in environment to submit reviews.");
+            return;
+        }
+        const user = auth.currentUser;
+
+        if (!user) {
+            alert("Please log in to submit a review.");
+            return;
+        }
+
+        
+
+        const rating = Number(document.getElementById("reviewRating").value);
+        const comment = document.getElementById("reviewText").value.trim();
+
+        if (!comment) {
+            alert("Please write a review.");
+            return;
+        }
+
+        try {
+            await addDoc(
+                collection(db, "productReviews", product.id || product.name, "reviews"),
+                {
+                    name: user.displayName || user.email,
+                    userId: user.uid,
+                    rating,
+                    comment,
+                    createdAt: serverTimestamp()
+                }
+            );
+
+            document.getElementById("reviewText").value = "";
+            alert("Review submitted!");
+            loadReviews();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+loadReviews();
+        }
+    </script>
+
+</body>
+</html>
+

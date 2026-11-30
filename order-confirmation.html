@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | GiveWithPurpose</title>
+    <link rel="stylesheet" href="checkout.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="checkout-header">
+        <a href="index.html#marketplace" class="back-link">← Back to Marketplace</a>
+        <a href="index.html" class="brand-logo">
+            <span class="brand-logo-icon">♡</span>
+            <span>Give<span>With</span>Purpose</span>
+        </a>
+        <div class="header-auth-badge">
+            <a href="index.html?openProfile=1" class="header-auth-btn">Purchase History</a>
+        </div>
+    </header>
+
+    <main class="confirmation-wrapper" id="confirmationMain">
+        <div class="success-hero" id="confirmationHero">
+            <div class="check-circle">✓</div>
+            <h1>Order Confirmed!</h1>
+            <p>Thank you for giving pre-loved items another life with GiveWithPurpose.</p>
+            <span class="order-id-pill" id="confirmOrderId">Order ID: Loading...</span>
+        </div>
+
+        <div class="details-grid" id="confirmationDetails">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Item Details</h2>
+                </div>
+                <div class="checkout-product-row" style="margin-bottom: 16px;">
+                    <div class="checkout-product-thumb" id="confirmProductThumb" style="width:72px;height:72px;font-size:32px;">📦</div>
+                    <div class="checkout-product-meta">
+                        <h3 id="confirmProductName">—</h3>
+                        <p id="confirmProductSeller">Seller: —</p>
+                    </div>
+                </div>
+                <div class="detail-kv">
+                    <span>Unit Price</span>
+                    <strong id="confirmUnitPrice">₹0</strong>
+                </div>
+                <div class="detail-kv">
+                    <span>Quantity</span>
+                    <strong id="confirmQuantity">1</strong>
+                </div>
+                <div class="detail-kv">
+                    <span>Total Amount</span>
+                    <strong id="confirmTotalAmount" style="color:var(--green);">₹0</strong>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Delivery & Payment</h2>
+                </div>
+                <div class="detail-kv">
+                    <span>Order Status</span>
+                    <strong><span class="status-badge" id="confirmOrderStatus">Confirmed</span></strong>
+                </div>
+                <div class="detail-kv">
+                    <span>Payment Method</span>
+                    <strong id="confirmPaymentMethod">—</strong>
+                </div>
+                <div class="detail-kv">
+                    <span>Payment Status</span>
+                    <strong id="confirmPaymentStatus">—</strong>
+                </div>
+                <div class="detail-kv">
+                    <span>Recipient</span>
+                    <strong id="confirmRecipient">—</strong>
+                </div>
+                <div class="detail-kv">
+                    <span>Delivery Address</span>
+                    <strong id="confirmAddress">—</strong>
+                </div>
+            </section>
+        </div>
+
+        <div class="confirmation-actions">
+            <a href="index.html?openProfile=1" class="secondary-btn">View Purchase History</a>
+            <a href="index.html#marketplace" class="primary-btn">Continue Shopping →</a>
+        </div>
+    </main>
+
+    <script type="module" src="order-confirmation.js"></script>
+</body>
+</html>

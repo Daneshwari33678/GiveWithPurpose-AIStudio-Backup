@@ -1,0 +1,15 @@
+{
+  "name": "give-with-purpose",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js app.js checkout.js demo-ngos.js firebase.js listings.js ngo-portal.js order-confirmation.js profile.js script.js signup.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | GiveWithPurpose</title>
+    <link rel="stylesheet" href="checkout.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="checkout-header">
+        <a href="product-details.html" class="back-link">← Back to Item</a>
+        <a href="index.html" class="brand-logo">
+            <span class="brand-logo-icon">♡</span>
+            <span>Give<span>With</span>Purpose</span>
+        </a>
+        <div class="header-auth-badge" id="headerAuthArea">
+            <span id="authUserLabel">Checking account...</span>
+            <button type="button" class="header-auth-btn" id="headerAuthBtn" style="display:none;">Sign In</button>
+        </div>
+    </header>
+
+    <main class="checkout-page" id="checkoutMain">
+        <div class="page-title-bar">
+            <span class="eyebrow">SECURE CHECKOUT</span>
+            <h1>Complete your pre-loved order</h1>
+            <p>Review your item, enter delivery details, and choose a simulated payment method.</p>
+        </div>
+
+        <div class="demo-banner" id="demoModeBanner" style="display:none;">
+            <span><strong>Preview Mode:</strong> Firebase is not configured in environment variables yet. Orders will be simulated locally.</span>
+        </div>
+
+        <div class="auth-warning-banner" id="authPromptBanner" style="display:none;">
+            <span>Please sign in to save this order to your Purchase History.</span>
+            <button type="button" class="secondary-btn" id="openAuthModalBtn">Sign in / Create Account</button>
+        </div>
+
+        <div class="checkout-grid" id="checkoutGrid">
+            <div>
+                <!-- ITEM REVIEW -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2><span class="step-badge">1</span> Selected Item</h2>
+                    </div>
+
+                    <div class="checkout-product-row">
+                        <div class="checkout-product-thumb" id="checkoutProductThumb">📦</div>
+                        <div class="checkout-product-meta">
+                            <span class="cat-tag" id="checkoutProductCategory">Item</span>
+                            <h3 id="checkoutProductName">Product Name</h3>
+                            <p id="checkoutProductSeller">Seller: —</p>
+                            <p id="checkoutProductCondition">Condition: —</p>
+                            <div class="qty-control" aria-label="Quantity selector">
+                                <button type="button" id="qtyDecrease" aria-label="Decrease quantity">−</button>
+                                <input type="number" id="checkoutQty" value="1" min="1" max="20" aria-label="Quantity">
+                                <button type="button" id="qtyIncrease" aria-label="Increase quantity">+</button>
+                            </div>
+                        </div>
+                        <div class="unit-price-col">
+                            <strong id="checkoutUnitPrice">₹0</strong>
+                            <small>per item</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DELIVERY ADDRESS -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2><span class="step-badge">2</span> Delivery Address & Contact</h2>
+                    </div>
+
+                    <form id="checkoutForm" novalidate>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="buyerName">Full Name *</label>
+                                <input type="text" id="buyerName" placeholder="e.g. Ananya Rao" required maxlength="100">
+                                <span class="field-error" id="errBuyerName"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="buyerPhone">Phone Number *</label>
+                                <input type="tel" id="buyerPhone" placeholder="10-digit mobile number" required maxlength="15">
+                                <span class="field-error" id="errBuyerPhone"></span>
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="buyerEmail">Email Address *</label>
+                                <input type="email" id="buyerEmail" placeholder="you@example.com" required maxlength="120">
+                                <span class="field-error" id="errBuyerEmail"></span>
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="addressLine">Street / House Address *</label>
+                                <input type="text" id="addressLine" placeholder="House no., street, landmark" required maxlength="200">
+                                <span class="field-error" id="errAddressLine"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="addressCity">City *</label>
+                                <input type="text" id="addressCity" placeholder="e.g. Bengaluru" required maxlength="80">
+                                <span class="field-error" id="errAddressCity"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="addressState">State *</label>
+                                <input type="text" id="addressState" placeholder="e.g. Karnataka" required maxlength="80">
+                                <span class="field-error" id="errAddressState"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="addressPincode">PIN Code *</label>
+                                <input type="text" id="addressPincode" placeholder="6-digit PIN code" required maxlength="10">
+                                <span class="field-error" id="errAddressPincode"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="deliveryNotes">Delivery Instructions (Optional)</label>
+                                <input type="text" id="deliveryNotes" placeholder="e.g. Call on arrival" maxlength="160">
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- SIMULATED PAYMENT -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2><span class="step-badge">3</span> Payment Method</h2>
+                        <span class="demo-pill">Demo Only</span>
+                    </div>
+
+                    <div class="payment-options" id="paymentOptions">
+                        <label class="payment-option selected" data-method="Demo UPI">
+                            <div class="payment-option-top">
+                                <span class="payment-option-label">
+                                    <input type="radio" name="paymentMethod" value="Demo UPI" checked>
+                                    Demo UPI
+                                </span>
+                                <span class="demo-pill">Instant Demo</span>
+                            </div>
+                            <p class="payment-option-desc">Simulated UPI flow for demonstration. No real UPI PIN or bank login required.</p>
+                            <div class="payment-subpanel">
+                                <div class="form-group">
+                                    <label for="demoUpiId">Demo UPI Handle (no real ID needed)</label>
+                                    <input type="text" id="demoUpiId" value="demo.buyer@gwpupi" maxlength="60">
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option" data-method="Demo Card Payment">
+                            <div class="payment-option-top">
+                                <span class="payment-option-label">
+                                    <input type="radio" name="paymentMethod" value="Demo Card Payment">
+                                    Demo Card Payment
+                                </span>
+                                <span class="demo-pill">Test Card</span>
+                            </div>
+                            <p class="payment-option-desc">Simulated card authorization using a built-in demo test card. Real card numbers and CVVs are never collected.</p>
+                            <div class="payment-subpanel">
+                                <div class="demo-card-badge">
+                                    <div>
+                                        <small>Simulated Test Card</small>
+                                        <strong>•••• •••• •••• 4242</strong>
+                                    </div>
+                                    <span>DEMO VISA</span>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option" data-method="Cash on Delivery">
+                            <div class="payment-option-top">
+                                <span class="payment-option-label">
+                                    <input type="radio" name="paymentMethod" value="Cash on Delivery">
+                                    Cash on Delivery
+                                </span>
+                                <span class="demo-pill">Pay at Doorstep</span>
+                            </div>
+                            <p class="payment-option-desc">Confirm your order now and pay in cash when the item arrives.</p>
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ORDER SUMMARY -->
+            <aside class="card summary-card">
+                <div class="card-header">
+                    <h2>Order Summary</h2>
+                </div>
+
+                <div class="summary-row">
+                    <span>Item Price (<span id="summaryQtyLabel">1</span> × <span id="summaryUnitLabel">₹0</span>)</span>
+                    <strong id="summarySubtotal">₹0</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Community Delivery</span>
+                    <span class="free-tag">Free</span>
+                </div>
+                <div class="summary-row">
+                    <span>Platform Fee</span>
+                    <span class="free-tag">₹0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Payable</span>
+                    <span id="summaryTotal">₹0</span>
+                </div>
+
+                <button type="button" class="primary-btn" id="placeOrderBtn">Pay Now →</button>
+                <p class="form-status-msg" id="checkoutStatusMsg"></p>
+                <p class="secure-note">Orders are saved only after you confirm. Demo payments never process real money.</p>
+            </aside>
+        </div>
+    </main>
+
+    <!-- PAYMENT SIMULATION OVERLAY -->
+    <div class="processing-overlay" id="processingOverlay" role="dialog" aria-modal="true" aria-labelledby="processingTitle">
+        <div class="processing-box">
+            <div class="spinner" id="processingSpinner"></div>
+            <div class="check-circle" id="processingCheck" style="display:none;">✓</div>
+            <h3 id="processingTitle">Simulating Demo Payment...</h3>
+            <p id="processingDesc">Authorizing your demonstration payment safely without real charges.</p>
+        </div>
+    </div>
+
+    <!-- INLINE AUTH MODAL -->
+    <div class="modal" id="checkoutAuthModal" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <button type="button" class="close-btn" id="closeAuthModalBtn">×</button>
+            <h2>Sign in to Checkout</h2>
+            <p>Sign in with your GiveWithPurpose account so your order is linked to your Purchase History.</p>
+
+            <form id="checkoutLoginForm">
+                <input type="email" id="checkoutLoginEmail" placeholder="Email address" required>
+                <input type="password" id="checkoutLoginPassword" placeholder="Password" required>
+                <button type="submit" class="primary-btn">Log in & Continue →</button>
+                <p class="form-status-msg" id="checkoutLoginMsg"></p>
+            </form>
+
+            <div class="modal-divider">
+                <p style="margin-top:0;font-weight:600;color:var(--dark-green);">New to GiveWithPurpose?</p>
+                <form id="checkoutSignupForm">
+                    <input type="text" id="checkoutSignupName" placeholder="Your name" required>
+                    <input type="email" id="checkoutSignupEmail" placeholder="Email address" required>
+                    <input type="password" id="checkoutSignupPassword" placeholder="Password (min 6 characters)" required>
+                    <input type="text" id="checkoutSignupCity" placeholder="City" required>
+                    <button type="submit" class="secondary-btn" style="width:100%;">Create Account & Continue →</button>
+                    <p class="form-status-msg" id="checkoutSignupMsg"></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="checkout.js"></script>
+</body>
+</html>
