@@ -18,6 +18,8 @@ body {
     padding: 22px 7%;
     background: white;
     border-bottom: 1px solid #e5e8e2;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .details-header h2 {
@@ -28,6 +30,23 @@ body {
     color: #315c43;
     text-decoration: none;
     font-weight: 600;
+}
+
+.lang-select {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid #d5ddd6;
+    background: white;
+    color: #173f2d;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+}
+
+.lang-select:hover,
+.lang-select:focus {
+    border-color: #2f6f52;
 }
 
 .product-container {

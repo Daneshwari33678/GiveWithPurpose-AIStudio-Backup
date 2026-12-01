@@ -131,6 +131,7 @@ a {
     color: var(--text);
     font-weight: 600;
     outline: none;
+    cursor: pointer;
 }
 
 .login-btn {
@@ -1478,6 +1479,8 @@ footer {
 
 .modal-box {
     width: min(440px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
 
     background: white;
 
@@ -1540,7 +1543,8 @@ footer {
 }
 
 .modal-box input,
-.modal-box select {
+.modal-box select,
+.modal-box textarea {
     width: 100%;
 
     padding: 13px 14px;
@@ -1556,9 +1560,106 @@ footer {
     background: white;
 }
 
+.modal-box textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+
 .modal-box input:focus,
-.modal-box select:focus {
+.modal-box select:focus,
+.modal-box textarea:focus {
     border-color: var(--green);
+}
+
+.sell-photo-field {
+    margin: 2px 0 12px;
+    text-align: left;
+}
+
+.sell-photo-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark-green);
+    margin-bottom: 5px;
+}
+
+.sell-photo-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin: -4px 0 8px !important;
+}
+
+.sell-photo-preview-wrap {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fafbf9;
+    margin-bottom: 8px;
+}
+
+.sell-photo-preview-wrap.show {
+    display: flex;
+}
+
+.sell-photo-preview {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+}
+
+.sell-photo-clear {
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sell-photo-clear:hover {
+    border-color: #c24136;
+    color: #9f271e;
+}
+
+.moderation-status {
+    display: none;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+.moderation-status.show {
+    display: block;
+}
+
+.moderation-status.is-checking {
+    background: #eef5f0;
+    color: var(--dark-green);
+    border: 1px solid #c9decb;
+}
+
+.moderation-status.is-approved {
+    background: var(--mint);
+    color: var(--dark-green);
+    border: 1px solid #9fcbaf;
+}
+
+.moderation-status.is-rejected,
+.moderation-status.is-error {
+    background: #fdecec;
+    color: #8f1d18;
+    border: 1px solid #f5b8b4;
 }
 
 .full-btn {
@@ -1622,7 +1723,8 @@ footer {
 @media (max-width: 650px) {
 
     .nav-actions select {
-        display: none;
+        font-size: 12px;
+        max-width: 82px;
     }
 
     .hero {

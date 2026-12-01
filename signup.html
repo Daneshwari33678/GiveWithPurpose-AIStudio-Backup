@@ -1,19 +1,19 @@
-<script type="module" src="signup.js"></script>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Sign up</title>
+  <title data-i18n="meta.signupTitle">Sign up | GiveWithPurpose</title>
 </head>
 <body>
   <form id="signupForm">
-    <input type="text" id="name" placeholder="Full name" required>
-    <input type="email" id="email" placeholder="Email" required>
-    <input type="password" id="password" placeholder="Password (min 6 chars)" required>
-    <input type="text" id="city" placeholder="City" required>
-    <button type="submit">Sign up</button>
+    <input type="text" id="name" placeholder="Full name" data-i18n-placeholder="modal.namePh" required>
+    <input type="email" id="email" placeholder="Email" data-i18n-placeholder="modal.emailPh" required>
+    <input type="password" id="password" placeholder="Password (min 6 chars)" data-i18n-placeholder="modal.passwordMinPh" required>
+    <input type="text" id="city" placeholder="City" data-i18n-placeholder="modal.cityPh" required>
+    <button type="submit" data-i18n="modal.signupBtn">Sign up</button>
   </form>
 
+  <script src="i18n.js"></script>
   <script type="module" src="signup.js"></script>
 </body>
 </html>

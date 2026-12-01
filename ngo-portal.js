@@ -1,6 +1,4 @@
-import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import {
-  getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -20,6 +18,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 import { auth, db, firebaseConfig } from "./firebase.js";
 
+const tr = (key, vars, fallback) =>
+  window.GWP_I18N ? window.GWP_I18N.t(key, vars) : (fallback ?? key);
+
 const DEMO_NGOS = window.DEMO_NGOS || [];
 const LOCAL_NGOS_KEY = "gwp_local_ngos";
 const LOCAL_SESSION_NGO_KEY = "gwp_local_active_ngo";
@@ -27,8 +28,9 @@ const LOCAL_SESSION_NGO_KEY = "gwp_local_active_ngo";
 let currentUser = null;
 let currentUserDoc = null;
 let currentNgoDoc = null;
-let adminBearerToken = null; // Kept strictly in JS memory (never in localStorage/sessionStorage)
+let ngoLoadError = "";
 let isSubmittingNgoRegistration = false;
+let isSigningInNgo = false;
 
 const isFirebaseReady = Boolean(auth && db && firebaseConfig);
 
@@ -37,15 +39,15 @@ function formatRegistrationError(err) {
   const code = err?.code || "";
   const message = String(err?.message || "");
   if (code === "permission-denied" || message.toLowerCase().includes("missing or insufficient permissions")) {
-    return "Missing or insufficient Firestore permissions. Please ensure Firestore rules allow authenticated NGOs to create Pending Verification applications.";
+    return tr("portal.errPermissions", null, "Missing or insufficient Firestore permissions. Please ensure Firestore rules allow authenticated NGOs to create Pending Verification applications.");
   }
   if (code === "auth/weak-password") {
-    return "Password must be at least 6 characters.";
+    return tr("portal.errWeakPassword", null, "Password must be at least 6 characters.");
   }
   if (code === "auth/invalid-email") {
-    return "Please enter a valid organisation email address.";
+    return tr("portal.errInvalidEmail", null, "Please enter a valid organisation email address.");
   }
-  return message || "Registration failed. Please check your details and try again.";
+  return message || tr("portal.errRegFailed", null, "Registration failed. Please check your details and try again.");
 }
 
 // ---------- Tab switching ----------
@@ -63,9 +65,7 @@ tabButtons.forEach((btn) => {
 
 document.getElementById("goToLoginTabBtn").addEventListener("click", () => switchTab("auth"));
 
-if (window.location.hash === "#admin") {
-  switchTab("admin");
-} else if (window.location.hash === "#dashboard") {
+if (window.location.hash === "#dashboard") {
   switchTab("dashboard");
 }
 
@@ -107,17 +107,17 @@ function renderDemoCatalog() {
     name.textContent = ngo.name;
     const badge = document.createElement("span");
     badge.className = "badge badge-demo";
-    badge.textContent = "Pre-Verified Demo";
+    badge.textContent = tr("portal.preVerifiedBadge", null, "Pre-Verified Demo");
     head.append(name, badge);
 
     const city = document.createElement("p");
     city.textContent = `📍 ${ngo.city}, ${ngo.state} · ${ngo.focus}`;
 
     const email = document.createElement("p");
-    email.textContent = `Email: ${ngo.contactEmail}`;
+    email.textContent = `${tr("portal.rowEmail", null, "Email")}: ${ngo.contactEmail}`;
 
     const needs = document.createElement("p");
-    needs.textContent = `Needs: 📚 ${ngo.needsBooks} Books · 👕 ${ngo.needsClothes} Clothes`;
+    needs.textContent = `${tr("ngo.currentlyNeeded", null, "Currently needed")}: ${tr("ngo.booksCount", { count: ngo.needsBooks }, `📚 ${ngo.needsBooks} Books`)} · ${tr("ngo.clothesCount", { count: ngo.needsClothes }, `👕 ${ngo.needsClothes} Clothes`)}`;
 
     const actions = document.createElement("div");
     actions.style.marginTop = "8px";
@@ -128,7 +128,7 @@ function renderDemoCatalog() {
     const fillBtn = document.createElement("button");
     fillBtn.type = "button";
     fillBtn.className = "mini-btn";
-    fillBtn.textContent = "Use Email in Login";
+    fillBtn.textContent = tr("portal.useEmailBtn", null, "Use Email in Login");
     fillBtn.addEventListener("click", () => {
       document.getElementById("ngoLoginEmail").value = ngo.contactEmail;
       document.getElementById("ngoLoginPassword").focus();
@@ -143,7 +143,7 @@ function renderDemoCatalog() {
         previewBtn.className = "secondary-btn";
         previewBtn.style.padding = "5px 10px";
         previewBtn.style.fontSize = "12px";
-        previewBtn.textContent = "Preview Dashboard →";
+        previewBtn.textContent = tr("portal.previewDashBtn", null, "Preview Dashboard →");
         previewBtn.addEventListener("click", () => {
           setLocalActiveNgoId(initializedLocal.id);
           refreshPortalState();
@@ -163,7 +163,6 @@ const userLabel = document.getElementById("portalUserLabel");
 const logoutBtn = document.getElementById("portalLogoutBtn");
 
 logoutBtn.addEventListener("click", async () => {
-  adminBearerToken = null;
   if (isFirebaseReady && auth.currentUser) {
     await signOut(auth);
   } else {
@@ -211,10 +210,10 @@ async function saveNgoRequirements(ngoId, requirements) {
 
 async function renderIncomingDonations(ngoId) {
   const box = document.getElementById("dashIncomingDonations");
-  box.textContent = "Loading...";
+  box.textContent = tr("modal.loading", null, "Loading...");
   if (!isFirebaseReady || !currentUser) {
     document.getElementById("dashDonationsCount").textContent = "0";
-    box.textContent = "Incoming donor submissions appear here when connected to Firestore.";
+    box.textContent = tr("portal.incomingPreview", null, "Incoming donor submissions appear here when connected to Firestore.");
     return;
   }
   try {
@@ -224,7 +223,7 @@ async function renderIncomingDonations(ngoId) {
       .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     document.getElementById("dashDonationsCount").textContent = String(donations.length);
     if (!donations.length) {
-      box.textContent = "No donations directed to your NGO yet.";
+      box.textContent = tr("portal.noIncoming", null, "No donations directed to your NGO yet.");
       return;
     }
     box.innerHTML = "";
@@ -236,7 +235,7 @@ async function renderIncomingDonations(ngoId) {
       strong.textContent = `${d.quantity} × ${d.type}`;
       const meta = document.createElement("div");
       meta.className = "req-meta";
-      meta.textContent = `Delivery: ${d.delivery || "Not specified"}`;
+      meta.textContent = tr("portal.deliveryMeta", { delivery: d.delivery || "Not specified" }, `Delivery: ${d.delivery || "Not specified"}`);
       left.append(strong, meta);
 
       const badge = document.createElement("span");
@@ -253,10 +252,28 @@ async function renderIncomingDonations(ngoId) {
 function renderDashboard(ngo) {
   const emptyEl = document.getElementById("ngoDashboardEmpty");
   const contentEl = document.getElementById("ngoDashboardContent");
+  const emptyTitle = emptyEl.querySelector("h2");
+  const emptySub = emptyEl.querySelector(".card-sub");
+  const emptyBtn = document.getElementById("goToLoginTabBtn");
 
   if (!ngo) {
     emptyEl.style.display = "block";
     contentEl.style.display = "none";
+    if (isFirebaseReady && currentUser) {
+      emptyTitle.textContent = ngoLoadError
+        ? tr("portal.unableToLoad", null, "Unable to Load NGO Application")
+        : tr("portal.noNgoAppTitle", null, "No NGO Application Found");
+      emptySub.textContent =
+        ngoLoadError ||
+        tr("portal.noNgoAppSub", { email: currentUser.email || "user" },
+          `Signed in as ${currentUser.email || "user"}, but no NGO record exists for this account yet. Submit the NGO registration form to apply.`);
+      emptyBtn.textContent = tr("portal.goToLoginRegBtn", null, "Go to NGO Login & Registration →");
+    } else {
+      emptyTitle.textContent = tr("portal.dashSignInTitle", null, "Sign in as an NGO");
+      emptySub.textContent = tr("portal.dashSignInSub", null,
+        "Log in with a verified, demonstration, or newly registered NGO account to view and manage your dashboard.");
+      emptyBtn.textContent = tr("portal.goToLoginBtn", null, "Go to NGO Login →");
+    }
     return;
   }
 
@@ -272,20 +289,25 @@ function renderDashboard(ngo) {
 
   const bannerText = document.createElement("span");
   if (ngo.verified && ngo.isDemo) {
-    bannerText.textContent =
-      "✓ Verified (Pre-Verified Demonstration Account) — Sample demo profile for presentation only (not a government-verified entity; cannot approve other NGOs).";
+    bannerText.textContent = tr("portal.bannerDemo", null,
+      "✓ Verified (Pre-Verified Demonstration Account) — Sample demo profile for presentation only (not a government-verified entity; cannot approve other NGOs).");
   } else if (ngo.verified) {
-    bannerText.textContent = "✓ Verified NGO — Your organisation and requirements are live in the public Donate section.";
+    bannerText.textContent = tr("portal.bannerVerified", null,
+      "✓ Verified NGO — Your organisation and requirements are live in the public Donate section.");
   } else if (isRejected) {
-    bannerText.textContent =
-      "✕ Application Rejected — Your registration was not approved by an administrator and is hidden from public listings.";
+    bannerText.textContent = tr("portal.bannerRejected", null,
+      "✕ Application Rejected — Your registration was not approved by an administrator and is hidden from public listings.");
   } else {
-    bannerText.textContent =
-      "⏳ Pending Verification — Your registration is awaiting approval by an authorised administrator before appearing publicly.";
+    bannerText.textContent = tr("portal.bannerPending", null,
+      "⏳ Pending Verification — Your registration is awaiting approval by an authorised administrator before appearing publicly.");
   }
   const statusPill = document.createElement("span");
   statusPill.className = "badge " + (ngo.verified ? "badge-verified" : isRejected ? "badge-rejected" : "badge-pending");
-  statusPill.textContent = statusVal;
+  statusPill.textContent = ngo.verified
+    ? tr("portal.statusVerified", null, "Verified")
+    : isRejected
+      ? tr("portal.statusRejected", null, "Rejected")
+      : tr("portal.statusPending", null, "Pending Verification");
   banner.append(bannerText, statusPill);
 
   const requirements = Array.isArray(ngo.requirements) ? ngo.requirements : [];
@@ -295,8 +317,8 @@ function renderDashboard(ngo) {
 
   // Profile details
   document.getElementById("dashProfileMeta").textContent = ngo.isDemo
-    ? "Pre-Verified Demonstration Organisation Profile"
-    : "Registered Organisation Profile";
+    ? tr("portal.demoProfileMeta", null, "Pre-Verified Demonstration Organisation Profile")
+    : tr("portal.regProfileMeta", null, "Registered Organisation Profile");
 
   const regRefNumber = ngo.registrationReferenceNumber || ngo.documentReference || "";
   const docRefLabel = ngo.documentName && ngo.documentName !== regRefNumber ? ngo.documentName : "";
@@ -304,17 +326,17 @@ function renderDashboard(ngo) {
   const profileBox = document.getElementById("dashProfileDetails");
   profileBox.innerHTML = "";
   const profileRows = [
-    ["Organisation", ngo.name],
-    ["Registration Type", ngo.registrationType],
-    ["Registration Ref. No.", regRefNumber],
-    ["Document Reference", docRefLabel],
-    ["Verification", statusVal],
-    ["Focus Area", ngo.focus],
-    ["City", ngo.city],
-    ["Address", ngo.address],
-    ["Email", ngo.contactEmail],
-    ["Phone", ngo.contactPhone],
-    ["Hours", ngo.timings || "Mon - Sat, 9:30 AM - 5:30 PM"]
+    [tr("portal.rowOrg", null, "Organisation"), ngo.name],
+    [tr("portal.rowRegType", null, "Registration Type"), ngo.registrationType],
+    [tr("portal.rowRegRef", null, "Registration Ref. No."), regRefNumber],
+    [tr("portal.rowDocRef", null, "Document Reference"), docRefLabel],
+    [tr("portal.rowVerification", null, "Verification"), statusPill.textContent],
+    [tr("portal.rowFocus", null, "Focus Area"), ngo.focus],
+    [tr("portal.rowCity", null, "City"), ngo.city],
+    [tr("portal.rowAddress", null, "Address"), ngo.address],
+    [tr("portal.rowEmail", null, "Email"), ngo.contactEmail],
+    [tr("portal.rowPhone", null, "Phone"), ngo.contactPhone],
+    [tr("portal.rowHours", null, "Hours"), ngo.timings || "Mon - Sat, 9:30 AM - 5:30 PM"]
   ];
   profileRows.forEach(([label, val]) => {
     if (!val) return;
@@ -338,7 +360,7 @@ function renderDashboard(ngo) {
   if (!requirements.length) {
     const empty = document.createElement("p");
     empty.className = "card-sub";
-    empty.textContent = "No donation requirements listed yet. Add one below.";
+    empty.textContent = tr("portal.noReqsYet", null, "No donation requirements listed yet. Add one below.");
     reqListEl.appendChild(empty);
   } else {
     requirements.forEach((req, index) => {
@@ -350,7 +372,12 @@ function renderDashboard(ngo) {
       title.textContent = `${req.category === "Clothes" ? "👕" : "📚"} ${req.title}`;
       const meta = document.createElement("div");
       meta.className = "req-meta";
-      meta.textContent = `Needed: ${req.quantityNeeded} · Fulfilled: ${req.fulfilled || 0} · Urgency: ${req.urgency || "Medium"}${req.notes ? ` · ${req.notes}` : ""}`;
+      const reqMetaPrefix = tr("portal.reqMeta", {
+        needed: req.quantityNeeded,
+        fulfilled: req.fulfilled || 0,
+        urgency: req.urgency || "Medium"
+      }, `Needed: ${req.quantityNeeded} · Fulfilled: ${req.fulfilled || 0} · Urgency: ${req.urgency || "Medium"}`);
+      meta.textContent = `${reqMetaPrefix}${req.notes ? ` · ${req.notes}` : ""}`;
       left.append(title, meta);
 
       const actions = document.createElement("div");
@@ -381,7 +408,7 @@ function renderDashboard(ngo) {
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "danger-btn";
-      delBtn.textContent = "Remove";
+      delBtn.textContent = tr("portal.removeBtn", null, "Remove");
       delBtn.addEventListener("click", async () => {
         const next = requirements.filter((_, i) => i !== index);
         await saveNgoRequirements(ngo.id, next);
@@ -411,7 +438,7 @@ document.getElementById("addRequirementForm").addEventListener("submit", async (
 
   if (!title || !Number.isInteger(qty) || qty < 1) {
     msg.className = "status-msg error";
-    msg.textContent = "Enter a valid requirement title and quantity (1 or more).";
+    msg.textContent = tr("portal.errReqInvalid", null, "Enter a valid requirement title and quantity (1 or more).");
     return;
   }
 
@@ -432,7 +459,7 @@ document.getElementById("addRequirementForm").addEventListener("submit", async (
     await saveNgoRequirements(currentNgoDoc.id, next);
     document.getElementById("addRequirementForm").reset();
     document.getElementById("reqQty").value = "20";
-    msg.textContent = "✓ Requirement listing added.";
+    msg.textContent = tr("portal.msgReqAdded", null, "✓ Requirement listing added.");
   } catch (err) {
     msg.className = "status-msg error";
     msg.textContent = err.message;
@@ -455,8 +482,7 @@ document.getElementById("ngoLoginForm").addEventListener("submit", async (e) => 
     );
     if (!found) {
       msg.className = "status-msg error";
-      msg.textContent =
-        "No matching NGO found in local preview. Register a new NGO or initialise Demo NGOs in the Admin tab.";
+      msg.textContent = tr("portal.errNoLocalNgo", null, "No matching NGO found in local preview. Please register a new NGO.");
       return;
     }
     setLocalActiveNgoId(found.id);
@@ -465,13 +491,35 @@ document.getElementById("ngoLoginForm").addEventListener("submit", async (e) => 
     return;
   }
 
+  isSigningInNgo = true;
   try {
-    await signInWithEmailAndPassword(auth, email, password);
-    msg.textContent = "✓ Signed in.";
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    currentUser = cred.user;
+    await refreshPortalState();
+
+    if (ngoLoadError) {
+      msg.className = "status-msg error";
+      msg.textContent = ngoLoadError;
+      return;
+    }
+
+    if (!currentNgoDoc) {
+      msg.className = "status-msg error";
+      msg.textContent = tr(
+        "portal.errNoNgoFound",
+        null,
+        "Signed in, but no NGO application was found for this account. Please register your NGO to view the NGO dashboard."
+      );
+      return;
+    }
+
+    msg.textContent = tr("portal.msgSignedIn", null, "✓ Signed in.");
     switchTab("dashboard");
   } catch (err) {
     msg.className = "status-msg error";
     msg.textContent = err.message;
+  } finally {
+    isSigningInNgo = false;
   }
 });
 
@@ -499,19 +547,19 @@ document.getElementById("ngoRegisterForm").addEventListener("submit", async (e) 
 
   if (!name || !email || !registrationType || !city || !phone || !address || !focus || !description) {
     msg.className = "status-msg error";
-    msg.textContent = "Please complete all required organisation fields.";
+    msg.textContent = tr("portal.errRequiredFields", null, "Please complete all required organisation fields.");
     return;
   }
 
   if (password.length < 6) {
     msg.className = "status-msg error";
-    msg.textContent = "Password must be at least 6 characters.";
+    msg.textContent = tr("portal.errWeakPassword", null, "Password must be at least 6 characters.");
     return;
   }
 
   if (!registrationReferenceNumber) {
     msg.className = "status-msg error";
-    msg.textContent = "Please enter your government registration certificate or reference number.";
+    msg.textContent = tr("portal.errRefNumberRequired", null, "Please enter your government registration certificate or reference number.");
     return;
   }
 
@@ -570,7 +618,7 @@ document.getElementById("ngoRegisterForm").addEventListener("submit", async (e) 
     if (!isFirebaseReady) {
       const localNgos = getLocalNgos();
       if (localNgos.some((n) => (n.contactEmail || "").toLowerCase() === email.toLowerCase())) {
-        throw new Error("An NGO with this email is already registered.");
+        throw new Error(tr("portal.errEmailExistsLocal", null, "An NGO with this email is already registered."));
       }
       const newId = `ngo-${Date.now()}`;
       localNgos.unshift({
@@ -581,15 +629,18 @@ document.getElementById("ngoRegisterForm").addEventListener("submit", async (e) 
       saveLocalNgos(localNgos);
       setLocalActiveNgoId(newId);
       document.getElementById("ngoRegisterForm").reset();
-      msg.textContent =
-        "✓ NGO registration submitted! Your reference number is saved and status is Pending Verification until an administrator approves it.";
+      msg.textContent = tr(
+        "portal.msgRegisteredLocal",
+        null,
+        "✓ NGO registration submitted! Your reference number is saved and status is Pending Verification until an administrator approves it."
+      );
       isSubmittingNgoRegistration = false;
       await refreshPortalState();
       switchTab("dashboard");
       return;
     }
 
-    msg.textContent = "Creating organisation account...";
+    msg.textContent = tr("portal.msgCreatingAccount", null, "Creating organisation account...");
     let uid = null;
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -602,13 +653,13 @@ document.getElementById("ngoRegisterForm").addEventListener("submit", async (e) 
           uid = cred.user.uid;
           const existingNgo = await getDoc(doc(db, "ngos", uid)).catch(() => null);
           if (existingNgo && existingNgo.exists()) {
-            throw new Error("An NGO with this email is already registered. Please sign in using NGO Sign In.");
+            throw new Error(tr("portal.errEmailAlreadyNgo", null, "An NGO with this email is already registered. Please sign in using NGO Sign In."));
           }
         } catch (signInErr) {
-          if (signInErr.message && signInErr.message.includes("already registered")) {
+          if (signInErr.message && (signInErr.message.includes("already registered") || signInErr.message === tr("portal.errEmailAlreadyNgo"))) {
             throw signInErr;
           }
-          throw new Error("An account with this email already exists. Please use NGO Sign In or enter the existing password.");
+          throw new Error(tr("portal.errEmailAlreadyExists", null, "An account with this email already exists. Please use NGO Sign In or enter the existing password."));
         }
       } else {
         throw authErr;
@@ -616,7 +667,7 @@ document.getElementById("ngoRegisterForm").addEventListener("submit", async (e) 
     }
 
     // Save user profile (if not already present) and NGO application in Firestore
-    msg.textContent = "Saving NGO application...";
+    msg.textContent = tr("portal.msgSavingNgo", null, "Saving NGO application...");
     const existingUserSnap = await getDoc(doc(db, "users", uid)).catch(() => null);
     if (!existingUserSnap || !existingUserSnap.exists()) {
       await setDoc(doc(db, "users", uid), {
@@ -639,8 +690,11 @@ document.getElementById("ngoRegisterForm").addEventListener("submit", async (e) 
     });
 
     document.getElementById("ngoRegisterForm").reset();
-    msg.textContent =
-      "✓ NGO registered successfully! Your application is Pending Verification until approved by an administrator.";
+    msg.textContent = tr(
+      "portal.msgRegistered",
+      null,
+      "✓ NGO registered successfully! Your application is Pending Verification until approved by an administrator."
+    );
     isSubmittingNgoRegistration = false;
     await refreshPortalState();
     switchTab("dashboard");
@@ -653,336 +707,10 @@ document.getElementById("ngoRegisterForm").addEventListener("submit", async (e) 
   }
 });
 
-// ---------- Admin Verification & Demo Account Initialisation ----------
-let needsFirstRunAdminSetup = false;
-
-async function refreshAdminUi() {
-  const blockedBanner = document.getElementById("adminBlockedBanner");
-  const authCard = document.getElementById("adminAuthCard");
-  const controls = document.getElementById("adminControls");
-
-  // Explicitly block demo NGOs and non-admin NGO accounts from verifying other NGOs
-  if (currentUserDoc && (currentUserDoc.isDemo || currentUserDoc.role === "ngo" || currentUserDoc.canApproveNgos === false && currentUserDoc.role !== "admin")) {
-    blockedBanner.style.display = "flex";
-    authCard.style.display = "none";
-    controls.style.display = "none";
-    return;
-  }
-  if (currentNgoDoc) {
-    blockedBanner.style.display = "flex";
-    authCard.style.display = "none";
-    controls.style.display = "none";
-    return;
-  }
-
-  blockedBanner.style.display = "none";
-
-  const isFirestoreAdmin = Boolean(currentUserDoc && currentUserDoc.role === "admin");
-  let isServerSessionAdmin = false;
-  if (adminBearerToken) {
-    try {
-      const checkRes = await fetch("/api/admin/session", {
-        headers: { Authorization: `Bearer ${adminBearerToken}` }
-      });
-      isServerSessionAdmin = checkRes.ok;
-    } catch {
-      isServerSessionAdmin = false;
-    }
-  }
-
-  if (isFirestoreAdmin || isServerSessionAdmin) {
-    authCard.style.display = "none";
-    controls.style.display = "block";
-    loadAdminNgoQueue();
-    return;
-  }
-
-  controls.style.display = "none";
-  authCard.style.display = "block";
-
-  try {
-    const res = await fetch("/api/admin/status");
-    const status = await res.json();
-    needsFirstRunAdminSetup = Boolean(status.needsFirstRunSetup);
-    const subtitle = document.getElementById("adminAuthSubtitle");
-    const label = document.getElementById("adminPasscodeLabel");
-    const btn = document.getElementById("adminPasscodeBtn");
-    if (needsFirstRunAdminSetup) {
-      subtitle.textContent =
-        "First-run setup: create an administrator passcode on the server to unlock NGO verification and demo account initialisation.";
-      label.textContent = "Create Administrator Passcode (min 6 characters)";
-      btn.textContent = "Set & Unlock Admin Panel →";
-    } else {
-      subtitle.textContent =
-        "Enter the administrator passcode (or sign in with an admin account) to approve NGOs and initialise demo accounts.";
-      label.textContent = "Administrator Passcode";
-      btn.textContent = "Verify Administrator →";
-    }
-  } catch {
-    // Ignore status fetch error
-  }
-}
-
-document.getElementById("adminPasscodeForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msg = document.getElementById("adminAuthMsg");
-  msg.className = "status-msg";
-  msg.textContent = "";
-
-  const passcode = document.getElementById("adminPasscodeInput").value.trim();
-  const endpoint = needsFirstRunAdminSetup ? "/api/admin/claim" : "/api/admin/verify";
-
-  try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ passcode })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Administrator verification failed.");
-    adminBearerToken = data.token;
-    document.getElementById("adminPasscodeInput").value = "";
-    await refreshAdminUi();
-  } catch (err) {
-    msg.className = "status-msg error";
-    msg.textContent = err.message;
-  }
-});
-
-async function loadAdminNgoQueue() {
-  const queueEl = document.getElementById("adminNgoQueue");
-  const queueMsg = document.getElementById("adminQueueMsg");
-  if (queueMsg) {
-    queueMsg.className = "status-msg";
-    queueMsg.textContent = "";
-  }
-  queueEl.textContent = "Loading NGOs...";
-
-  let ngos = [];
-  if (isFirebaseReady) {
-    try {
-      const snap = await getDocs(collection(db, "ngos"));
-      ngos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch (err) {
-      queueEl.textContent =
-        "Could not read Firestore NGOs (" + err.message + "). Ensure your signed-in account has role: 'admin' in Firestore.";
-      return;
-    }
-  } else {
-    ngos = getLocalNgos();
-  }
-
-  // Sort Pending Verification first
-  ngos.sort((a, b) => Number(Boolean(a.verified)) - Number(Boolean(b.verified)));
-
-  if (!ngos.length) {
-    queueEl.textContent = "No NGOs registered or initialised yet.";
-    return;
-  }
-
-  queueEl.innerHTML = "";
-  ngos.forEach((ngo) => {
-    const row = document.createElement("div");
-    row.className = "admin-ngo-row";
-
-    const info = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = ngo.name;
-    const meta = document.createElement("div");
-    meta.className = "req-meta";
-    const typeText = ngo.registrationType ? `${ngo.registrationType} · ` : "";
-    meta.textContent = `${typeText}${ngo.city || ""} · ${ngo.contactEmail || ""} · ${ngo.isDemo ? "Pre-Verified Demo Account" : "Registered NGO"}`;
-    info.append(title, meta);
-
-    const refNumber = ngo.registrationReferenceNumber || ngo.documentReference || "";
-    if (refNumber || ngo.documentName) {
-      const refMeta = document.createElement("div");
-      refMeta.className = "req-meta";
-      const parts = [];
-      if (refNumber) parts.push(`Ref. No: ${refNumber}`);
-      if (ngo.documentName && ngo.documentName !== refNumber) parts.push(`Doc Ref: ${ngo.documentName}`);
-      refMeta.textContent = parts.join(" · ");
-      info.appendChild(refMeta);
-    }
-
-    const right = document.createElement("div");
-    right.style.display = "flex";
-    right.style.alignItems = "center";
-    right.style.gap = "8px";
-    right.style.flexWrap = "wrap";
-
-    const statusVal = ngo.verificationStatus || (ngo.verified ? "Verified" : "Pending Verification");
-    const isRejected = !ngo.verified && statusVal === "Rejected";
-
-    const badge = document.createElement("span");
-    badge.className = "badge " + (ngo.verified ? "badge-verified" : isRejected ? "badge-rejected" : "badge-pending");
-    badge.textContent = statusVal;
-    right.appendChild(badge);
-
-    if (!ngo.verified) {
-      const approveBtn = document.createElement("button");
-      approveBtn.type = "button";
-      approveBtn.className = "primary-btn";
-      approveBtn.style.padding = "7px 12px";
-      approveBtn.style.fontSize = "12px";
-      approveBtn.textContent = "Approve ✓";
-      approveBtn.addEventListener("click", async () => {
-        await updateNgoVerification(ngo.id, "Verified");
-      });
-      right.appendChild(approveBtn);
-    }
-
-    if (!ngo.isDemo && statusVal !== "Rejected") {
-      const rejectBtn = document.createElement("button");
-      rejectBtn.type = "button";
-      rejectBtn.className = "danger-btn";
-      rejectBtn.textContent = ngo.verified ? "Revoke / Reject" : "Reject";
-      rejectBtn.addEventListener("click", async () => {
-        await updateNgoVerification(ngo.id, "Rejected");
-      });
-      right.appendChild(rejectBtn);
-    }
-
-    row.append(info, right);
-    queueEl.appendChild(row);
-  });
-}
-
-async function updateNgoVerification(ngoId, statusText) {
-  const queueMsg = document.getElementById("adminQueueMsg");
-  const verified = statusText === "Verified";
-  if (isFirebaseReady) {
-    try {
-      await updateDoc(doc(db, "ngos", ngoId), {
-        verified,
-        verificationStatus: statusText,
-        approvedAt: verified ? serverTimestamp() : null,
-        reviewedAt: serverTimestamp()
-      });
-      if (queueMsg) {
-        queueMsg.className = "status-msg";
-        queueMsg.textContent = `✓ Updated organisation status to ${statusText}.`;
-      }
-    } catch (err) {
-      if (queueMsg) {
-        queueMsg.className = "status-msg error";
-        queueMsg.textContent = "Could not update verification status: " + (err.message || "Permission denied.");
-      }
-      return;
-    }
-  } else {
-    const list = getLocalNgos();
-    const idx = list.findIndex((item) => item.id === ngoId);
-    if (idx >= 0) {
-      list[idx].verified = verified;
-      list[idx].verificationStatus = statusText;
-      saveLocalNgos(list);
-    }
-  }
-  loadAdminNgoQueue();
-}
-
-// ---------- Initialise 4 Pre-Verified Demo NGOs ----------
-document.getElementById("initDemoNgosForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msg = document.getElementById("initDemoNgosMsg");
-  const btn = document.getElementById("initDemoNgosBtn");
-  const password = document.getElementById("demoInitPassword").value;
-
-  msg.className = "status-msg";
-  msg.textContent = "";
-
-  if (password.length < 6) {
-    msg.className = "status-msg error";
-    msg.textContent = "Presentation password must be at least 6 characters.";
-    return;
-  }
-
-  btn.disabled = true;
-
-  if (!isFirebaseReady) {
-    const existing = getLocalNgos();
-    const merged = [...existing];
-    DEMO_NGOS.forEach((demo) => {
-      const idx = merged.findIndex((item) => item.id === demo.id);
-      const record = { ...demo, createdAtIso: new Date().toISOString() };
-      if (idx >= 0) merged[idx] = record;
-      else merged.push(record);
-    });
-    saveLocalNgos(merged);
-    document.getElementById("demoInitPassword").value = "";
-    msg.textContent = "✓ Initialised 4 pre-verified demo NGO accounts in local preview storage.";
-    btn.disabled = false;
-    renderDemoCatalog();
-    loadAdminNgoQueue();
-    return;
-  }
-
-  // Use a secondary Firebase app instance so creating/updating demo accounts does NOT sign out the admin
-  let secondaryApp = null;
-  try {
-    secondaryApp = initializeApp(firebaseConfig, `demoSeeder_${Date.now()}`);
-    const secondaryAuth = getAuth(secondaryApp);
-    const results = [];
-
-    for (const demo of DEMO_NGOS) {
-      let uid = null;
-      try {
-        const cred = await createUserWithEmailAndPassword(secondaryAuth, demo.contactEmail, password);
-        uid = cred.user.uid;
-      } catch (authErr) {
-        if (authErr.code === "auth/email-already-in-use") {
-          const cred = await signInWithEmailAndPassword(secondaryAuth, demo.contactEmail, password);
-          uid = cred.user.uid;
-        } else {
-          throw authErr;
-        }
-      }
-
-      await setDoc(doc(db, "users", uid), {
-        name: demo.name,
-        email: demo.contactEmail,
-        city: demo.city,
-        role: "ngo",
-        isDemo: true,
-        canApproveNgos: false,
-        points: 0,
-        successfulTransactions: 0,
-        createdAt: serverTimestamp()
-      });
-
-      await setDoc(doc(db, "ngos", uid), {
-        ...demo,
-        id: uid,
-        ownerUid: uid,
-        verified: true,
-        verificationStatus: "Verified",
-        isDemo: true,
-        canApproveNgos: false,
-        createdAt: serverTimestamp()
-      });
-
-      results.push(demo.name);
-      await signOut(secondaryAuth);
-    }
-
-    document.getElementById("demoInitPassword").value = "";
-    msg.textContent = `✓ Initialised ${results.length} pre-verified demo NGO accounts in Firebase Auth & Firestore.`;
-    loadAdminNgoQueue();
-  } catch (err) {
-    msg.className = "status-msg error";
-    msg.textContent = err.message || "Could not initialise demo NGO accounts.";
-  } finally {
-    if (secondaryApp) {
-      await deleteApp(secondaryApp).catch(() => {});
-    }
-    btn.disabled = false;
-  }
-});
-
 // ---------- Refresh Portal State ----------
 async function refreshPortalState() {
   renderDemoCatalog();
+  ngoLoadError = "";
 
   if (!isFirebaseReady) {
     document.getElementById("previewModeBanner").style.display = "flex";
@@ -996,41 +724,57 @@ async function refreshPortalState() {
       userLabel.textContent = `${currentNgoDoc.name} (${currentNgoDoc.isDemo ? "Demo NGO" : "NGO"})`;
       logoutBtn.style.display = "inline-block";
     } else {
-      userLabel.textContent = "Preview Mode";
+      userLabel.textContent = tr("portal.previewMode", null, "Preview Mode");
       logoutBtn.style.display = "none";
     }
     renderDashboard(currentNgoDoc);
-    await refreshAdminUi();
     return;
   }
 
   if (currentUser) {
     userLabel.textContent = currentUser.email || "Signed in";
     logoutBtn.style.display = "inline-block";
+
     try {
       const uSnap = await getDoc(doc(db, "users", currentUser.uid));
       currentUserDoc = uSnap.exists() ? uSnap.data() : null;
-      const nSnap = await getDoc(doc(db, "ngos", currentUser.uid));
-      currentNgoDoc = nSnap.exists() ? { id: nSnap.id, ...nSnap.data() } : null;
     } catch {
       currentUserDoc = null;
+    }
+
+    try {
+      const nSnap = await getDoc(doc(db, "ngos", currentUser.uid));
+      currentNgoDoc = nSnap.exists() ? { id: nSnap.id, ...nSnap.data() } : null;
+    } catch (err) {
       currentNgoDoc = null;
+      ngoLoadError = formatRegistrationError(err);
     }
   } else {
     currentUserDoc = null;
     currentNgoDoc = null;
-    userLabel.textContent = "Not signed in";
+    userLabel.textContent = tr("portal.notSignedIn", null, "Not signed in");
     logoutBtn.style.display = "none";
   }
 
   renderDashboard(currentNgoDoc);
-  await refreshAdminUi();
+}
+
+if (window.GWP_I18N) {
+  window.GWP_I18N.onChange(() => {
+    renderDemoCatalog();
+    if (!isFirebaseReady && !currentNgoDoc) {
+      userLabel.textContent = tr("portal.previewMode", null, "Preview Mode");
+    } else if (!currentUser) {
+      userLabel.textContent = tr("portal.notSignedIn", null, "Not signed in");
+    }
+    renderDashboard(currentNgoDoc);
+  });
 }
 
 if (isFirebaseReady) {
   onAuthStateChanged(auth, async (user) => {
     currentUser = user;
-    if (isSubmittingNgoRegistration) return;
+    if (isSubmittingNgoRegistration || isSigningInNgo) return;
     await refreshPortalState();
   });
 } else {

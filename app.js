@@ -10,10 +10,27 @@ import { collection, addDoc, getDocs, getDoc, doc, query, where,
          updateDoc, increment, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+const tr = (key, vars, fallback) =>
+  window.GWP_I18N ? window.GWP_I18N.t(key, vars) : (fallback ?? key);
+
 let currentUser = null, userData = null, selectedNgo = null;
+let lastLoadedNgos = null;
 const ngoCache = {};
 const ngoDetailsCache = {};
 window.ngoDetailsCache = ngoDetailsCache;
+
+function updateAuthButtonLabels() {
+  const btn = document.querySelector(".login-btn");
+  if (btn) {
+    btn.textContent = currentUser
+      ? tr("nav.logout", null, "Logout")
+      : tr("nav.login", null, "Login");
+  }
+  const ngoNavBtn = document.getElementById("ngoPortalNavBtn");
+  if (ngoNavBtn && ngoNavBtn.style.display !== "none") {
+    ngoNavBtn.textContent = tr("nav.ngoDashboard", null, "🏢 NGO Dashboard");
+  }
+}
 
 // ---------- Auth state ----------
 if (auth && db) {
@@ -21,18 +38,14 @@ if (auth && db) {
     currentUser = user;
     userData = user ? (await getDoc(doc(db, "users", user.uid))).data() : null;
     const btn = document.querySelector(".login-btn");
-    btn.textContent = user ? "Logout" : "Login";
+    btn.textContent = user ? tr("nav.logout", null, "Logout") : tr("nav.login", null, "Login");
     btn.onclick = user ? () => signOut(auth) : () => window.openLogin();
     const ngoNavBtn = document.getElementById("ngoPortalNavBtn");
     if (ngoNavBtn) {
       if (userData?.role === "ngo") {
         ngoNavBtn.style.display = "inline-block";
         ngoNavBtn.href = "ngo-portal.html#dashboard";
-        ngoNavBtn.textContent = "🏢 NGO Dashboard";
-      } else if (userData?.role === "admin") {
-        ngoNavBtn.style.display = "inline-block";
-        ngoNavBtn.href = "ngo-portal.html#admin";
-        ngoNavBtn.textContent = "🛡️ Admin Panel";
+        ngoNavBtn.textContent = tr("nav.ngoDashboard", null, "🏢 NGO Dashboard");
       } else {
         ngoNavBtn.style.display = "none";
       }
@@ -46,14 +59,14 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = document.getElementById("loginMsg");
   if (!auth) {
-    msg.textContent = "Firebase is not configured. Set FIREBASE_API_KEY in environment to enable login.";
+    msg.textContent = tr("msg.firebaseNotConfiguredLogin", null, "Firebase is not configured. Set FIREBASE_API_KEY in environment to enable login.");
     return;
   }
   try {
     await signInWithEmailAndPassword(auth,
       document.getElementById("loginEmail").value,
       document.getElementById("loginPassword").value);
-    msg.textContent = "✓ Logged in";
+    msg.textContent = tr("msg.loggedIn", null, "✓ Logged in");
     setTimeout(() => closeModal("loginModal"), 1000);
   } catch (err) { msg.textContent = err.message; }
 });
@@ -86,37 +99,88 @@ function compressImage(file, maxSize = 600) {
 // ---------- Sell / list an item ----------
 const origSubmitSell = window.submitSell;
 window.submitSell = async () => {
-  if (!auth || !db) return origSubmitSell ? origSubmitSell() : alert("Firebase is not configured.");
-  if (!currentUser) return alert("Please log in first");
-  if (!(await ensureUserData())) return alert("Profile not found. Please log out and sign up again.");
+  if (!auth || !db) return origSubmitSell ? origSubmitSell() : alert(tr("msg.firebaseNotConfigured", null, "Firebase is not configured."));
+  if (!currentUser) return alert(tr("msg.pleaseLoginFirst", null, "Please log in first"));
+  if (!(await ensureUserData())) return alert(tr("msg.profileNotFound", null, "Profile not found. Please log out and sign up again."));
   const title = document.getElementById("sellTitle").value.trim();
   const category = document.getElementById("sellCategory").value.toLowerCase();
   const price = Number(document.getElementById("sellPrice").value);
   const description = document.getElementById("sellDescription").value.trim();
-const condition = document.getElementById("sellCondition").value;
+  const condition = document.getElementById("sellCondition").value;
   if (!title || !price || !description || !condition)
-    return alert("Please fill all fields");
-  const file = document.getElementById("sellPhoto").files[0];
-  const photo = file ? await compressImage(file) : null;
-  const sellerPhone = document.getElementById("sellPhone")?.value.trim() || "";
+    return alert(tr("msg.fillAllFields", null, "Please fill all fields"));
+
+  const submitBtn = document.getElementById("sellSubmitBtn");
+  if (submitBtn) submitBtn.disabled = true;
+
   try {
+    let photo = null;
+    if (typeof window.gwpEnsurePhotoModerated === "function") {
+      const mod = await window.gwpEnsurePhotoModerated({ title, category, description });
+      if (!mod.ok) return;
+      photo = mod.photo;
+    } else {
+      const file = document.getElementById("sellPhoto").files[0];
+      photo = file ? await compressImage(file) : null;
+    }
+
+    const sellerPhone = document.getElementById("sellPhone")?.value.trim() || "";
     await addDoc(collection(db, "listings"), {
-      title, category, price,description,condition, type: "sell",
+      title, category, price, description, condition, type: "sell",
       photo,
+      moderationStatus: photo ? "approved" : "none",
       sellerUid: currentUser.uid, sellerName: userData.name,
       sellerEmail: userData.email || currentUser.email || "",
       sellerPhone,
       city: userData.city, status: "available",
       createdAt: serverTimestamp()
     });
-    alert("Item listed!");
+    if (typeof window.gwpResetSellPhoto === "function") window.gwpResetSellPhoto();
+    alert(tr("msg.itemListed", null, "Item listed!"));
     loadListings();
     closeModal("sellModal");
-  } catch (err) { alert(err.message); }
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 };
 
 const escHtml = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function renderFirestoreNgos(docs) {
+  window.__gwpUsingFirestoreNgos = true;
+  document.querySelector(".ngo-list").innerHTML = docs.map((n) => {
+    ngoCache[n.id] = n.name;
+    ngoDetailsCache[n.id] = n;
+    const badgeText = n.isDemo
+      ? tr("ngo.verifiedDemo", null, "✓ Verified · Pre-Verified Demo Account")
+      : tr("ngo.verifiedOrg", null, "✓ Verified organisation");
+    const booksBadge = n.needsBooks > 0
+      ? `<b>${escHtml(tr("ngo.booksCount", { count: n.needsBooks }, `📚 ${n.needsBooks} Books`))}</b>`
+      : "";
+    const clothesBadge = n.needsClothes > 0
+      ? `<b>${escHtml(tr("ngo.clothesCount", { count: n.needsClothes }, `👕 ${n.needsClothes} Clothes`))}</b>`
+      : "";
+    return `
+    <div class="ngo-card" onclick="openNgoDetails('${escHtml(n.id)}')" role="button" tabindex="0">
+      <div class="ngo-top">
+        <div class="ngo-logo">${escHtml((n.name || "N")[0])}</div>
+        <div><h3>${escHtml(n.name)}</h3><span class="verified">${escHtml(badgeText)}</span></div>
+      </div>
+      <p>${escHtml(n.focus || "")}</p>
+      <div class="need-box"><span>${escHtml(tr("ngo.currentlyNeeded", null, "Currently needed"))}</span>
+        <div class="needs">
+          ${booksBadge}
+          ${clothesBadge}
+        </div>
+      </div>
+      <div class="ngo-bottom"><span>📍 ${escHtml(n.city || "")}</span>
+        <button onclick="event.stopPropagation(); openDonation('${escHtml(n.id)}')">${escHtml(tr("ngo.donateBtn", null, "Donate"))}</button></div>
+    </div>`;
+  }).join("");
+}
 
 // ---------- Verified NGOs (Demo + Admin-Approved; Pending NGOs stay hidden) ----------
 async function loadNgos(city) {
@@ -128,28 +192,8 @@ async function loadNgos(city) {
   if (city) {
     docs.sort((a, b) => Number((b.city || "") === city) - Number((a.city || "") === city));
   }
-
-  document.querySelector(".ngo-list").innerHTML = docs.map((n) => {
-    ngoCache[n.id] = n.name;
-    ngoDetailsCache[n.id] = n;
-    const badgeText = n.isDemo ? "✓ Verified · Pre-Verified Demo Account" : "✓ Verified organisation";
-    return `
-    <div class="ngo-card" onclick="openNgoDetails('${escHtml(n.id)}')" role="button" tabindex="0">
-      <div class="ngo-top">
-        <div class="ngo-logo">${escHtml((n.name || "N")[0])}</div>
-        <div><h3>${escHtml(n.name)}</h3><span class="verified">${badgeText}</span></div>
-      </div>
-      <p>${escHtml(n.focus || "")}</p>
-      <div class="need-box"><span>Currently needed</span>
-        <div class="needs">
-          ${n.needsBooks > 0 ? `<b>📚 ${escHtml(n.needsBooks)} Books</b>` : ""}
-          ${n.needsClothes > 0 ? `<b>👕 ${escHtml(n.needsClothes)} Clothes</b>` : ""}
-        </div>
-      </div>
-      <div class="ngo-bottom"><span>📍 ${escHtml(n.city || "")}</span>
-        <button onclick="event.stopPropagation(); openDonation('${escHtml(n.id)}')">Donate</button></div>
-    </div>`;
-  }).join("");
+  lastLoadedNgos = docs;
+  renderFirestoreNgos(docs);
 }
 
 // ---------- Donate ----------
@@ -161,13 +205,13 @@ window.openDonation = (ngoId) => {
 
 const origSubmitDonation = window.submitDonation;
 window.submitDonation = async () => {
-  if (!auth || !db) return origSubmitDonation ? origSubmitDonation() : alert("Firebase is not configured.");
-  if (!currentUser) return alert("Please log in first");
-  if (!(await ensureUserData())) return alert("Profile not found. Please log out and sign up again.");
+  if (!auth || !db) return origSubmitDonation ? origSubmitDonation() : alert(tr("msg.firebaseNotConfigured", null, "Firebase is not configured."));
+  if (!currentUser) return alert(tr("msg.pleaseLoginFirst", null, "Please log in first"));
+  if (!(await ensureUserData())) return alert(tr("msg.profileNotFound", null, "Profile not found. Please log out and sign up again."));
   const rawQty = document.getElementById("donationQuantity").value.trim();
   const quantity = Number(rawQty);
   if (!rawQty || !Number.isFinite(quantity) || quantity < 1 || !Number.isInteger(quantity)) {
-    return alert("Please enter a valid quantity (1 or more).");
+    return alert(tr("msg.enterValidQty", null, "Please enter a valid quantity (1 or more)."));
   }
   try {
     await addDoc(collection(db, "donations"), {
@@ -179,7 +223,7 @@ window.submitDonation = async () => {
       status: "pending", createdAt: serverTimestamp()
     });
     await updateDoc(doc(db, "users", currentUser.uid), { points: increment(quantity * 5) });
-    alert("Donation created! Points added.");
+    alert(tr("msg.donationCreated", null, "Donation created! Points added."));
     closeModal("donationModal");
   } catch (err) { alert(err.message); }
 };
@@ -233,20 +277,29 @@ async function loadListings() {
 loadListings();
 window.resetPassword = async () => {
     if (!auth) {
-        alert("Firebase is not configured. Set FIREBASE_API_KEY in environment to enable password reset.");
+        alert(tr("msg.firebaseNotConfiguredReset", null, "Firebase is not configured. Set FIREBASE_API_KEY in environment to enable password reset."));
         return;
     }
     const email = document.getElementById("loginEmail").value.trim();
 
     if (!email) {
-        alert("Please enter your registered email first.");
+        alert(tr("msg.enterRegisteredEmail", null, "Please enter your registered email first."));
         return;
     }
 
     try {
         await sendPasswordResetEmail(auth, email);
-        alert("Password reset email sent! Check your inbox.");
+        alert(tr("msg.resetEmailSent", null, "Password reset email sent! Check your inbox."));
     } catch (error) {
         alert(error.message);
     }
 };
+
+if (window.GWP_I18N) {
+  window.GWP_I18N.onChange(() => {
+    updateAuthButtonLabels();
+    if (lastLoadedNgos && lastLoadedNgos.length) {
+      renderFirestoreNgos(lastLoadedNgos);
+    }
+  });
+}

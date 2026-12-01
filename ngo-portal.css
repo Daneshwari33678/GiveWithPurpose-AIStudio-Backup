@@ -85,6 +85,24 @@ a {
     gap: 10px;
     font-size: 13px;
     color: var(--muted);
+    flex-wrap: wrap;
+}
+
+.lang-select {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--dark-green);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+}
+
+.lang-select:hover,
+.lang-select:focus {
+    border-color: var(--green);
 }
 
 .pill-btn {

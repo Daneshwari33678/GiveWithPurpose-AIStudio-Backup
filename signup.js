@@ -4,9 +4,11 @@ import { createUserWithEmailAndPassword, sendEmailVerification }
 import { doc, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+const tr = (key, fallback) => (window.GWP_I18N ? window.GWP_I18N.t(key) : fallback);
+
 export async function signUp(name, email, password, city) {
   if (!auth || !db) {
-    throw new Error("Firebase is not configured. Set FIREBASE_API_KEY in environment to enable sign up.");
+    throw new Error(tr("msg.firebaseNotConfiguredSignup", "Firebase is not configured. Set FIREBASE_API_KEY in environment to enable sign up."));
   }
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   await sendEmailVerification(cred.user);
@@ -29,7 +31,7 @@ if (signupForm) {
         document.getElementById("password").value,
         document.getElementById("city").value
       );
-      alert("Account created! Check your email to verify.");
+      alert(tr("msg.accountCreatedVerify", "Account created! Check your email to verify."));
       if (typeof closeModal === "function") closeModal("loginModal");
     } catch (err) {
       alert(err.message);

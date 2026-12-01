@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout | GiveWithPurpose</title>
+    <title data-i18n="meta.checkoutTitle">Checkout | GiveWithPurpose</title>
     <link rel="stylesheet" href="checkout.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,31 +12,36 @@
 <body>
 
     <header class="checkout-header">
-        <a href="product-details.html" class="back-link">← Back to Item</a>
+        <a href="product-details.html" class="back-link" data-i18n="checkout.backToItem">← Back to Item</a>
         <a href="index.html" class="brand-logo">
             <span class="brand-logo-icon">♡</span>
             <span>Give<span>With</span>Purpose</span>
         </a>
         <div class="header-auth-badge" id="headerAuthArea">
-            <span id="authUserLabel">Checking account...</span>
-            <button type="button" class="header-auth-btn" id="headerAuthBtn" style="display:none;">Sign In</button>
+            <select id="languageSelect" class="lang-select" aria-label="Language">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+            <span id="authUserLabel" data-i18n="checkout.checkingAccount">Checking account...</span>
+            <button type="button" class="header-auth-btn" id="headerAuthBtn" style="display:none;" data-i18n="checkout.signIn">Sign In</button>
         </div>
     </header>
 
     <main class="checkout-page" id="checkoutMain">
         <div class="page-title-bar">
-            <span class="eyebrow">SECURE CHECKOUT</span>
-            <h1>Complete your pre-loved order</h1>
-            <p>Review your item, enter delivery details, and choose a simulated payment method.</p>
+            <span class="eyebrow" data-i18n="checkout.eyebrow">SECURE CHECKOUT</span>
+            <h1 data-i18n="checkout.title">Complete your pre-loved order</h1>
+            <p data-i18n="checkout.subtitle">Review your item, enter delivery details, and choose a simulated payment method.</p>
         </div>
 
         <div class="demo-banner" id="demoModeBanner" style="display:none;">
-            <span><strong>Preview Mode:</strong> Firebase is not configured in environment variables yet. Orders will be simulated locally.</span>
+            <span data-i18n="checkout.previewBanner">Preview Mode: Firebase is not configured in environment variables yet. Orders will be simulated locally.</span>
         </div>
 
         <div class="auth-warning-banner" id="authPromptBanner" style="display:none;">
-            <span>Please sign in to save this order to your Purchase History.</span>
-            <button type="button" class="secondary-btn" id="openAuthModalBtn">Sign in / Create Account</button>
+            <span data-i18n="checkout.authWarning">Please sign in to save this order to your Purchase History.</span>
+            <button type="button" class="secondary-btn" id="openAuthModalBtn" data-i18n="checkout.authWarningBtn">Sign in / Create Account</button>
         </div>
 
         <div class="checkout-grid" id="checkoutGrid">
@@ -44,7 +49,7 @@
                 <!-- ITEM REVIEW -->
                 <section class="card">
                     <div class="card-header">
-                        <h2><span class="step-badge">1</span> Selected Item</h2>
+                        <h2 data-i18n-tail="checkout.step1"><span class="step-badge">1</span> Selected Item</h2>
                     </div>
 
                     <div class="checkout-product-row">
@@ -62,7 +67,7 @@
                         </div>
                         <div class="unit-price-col">
                             <strong id="checkoutUnitPrice">₹0</strong>
-                            <small>per item</small>
+                            <small data-i18n="checkout.perItem">per item</small>
                         </div>
                     </div>
                 </section>
@@ -70,56 +75,56 @@
                 <!-- DELIVERY ADDRESS -->
                 <section class="card">
                     <div class="card-header">
-                        <h2><span class="step-badge">2</span> Delivery Address & Contact</h2>
+                        <h2 data-i18n-tail="checkout.step2"><span class="step-badge">2</span> Delivery Address & Contact</h2>
                     </div>
 
                     <form id="checkoutForm" novalidate>
                         <div class="form-grid">
                             <div class="form-group">
-                                <label for="buyerName">Full Name *</label>
-                                <input type="text" id="buyerName" placeholder="e.g. Ananya Rao" required maxlength="100">
+                                <label for="buyerName" data-i18n="checkout.fullName">Full Name *</label>
+                                <input type="text" id="buyerName" placeholder="e.g. Ananya Rao" data-i18n-placeholder="checkout.fullNamePh" required maxlength="100">
                                 <span class="field-error" id="errBuyerName"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="buyerPhone">Phone Number *</label>
-                                <input type="tel" id="buyerPhone" placeholder="10-digit mobile number" required maxlength="15">
+                                <label for="buyerPhone" data-i18n="checkout.phone">Phone Number *</label>
+                                <input type="tel" id="buyerPhone" placeholder="10-digit mobile number" data-i18n-placeholder="checkout.phonePh" required maxlength="15">
                                 <span class="field-error" id="errBuyerPhone"></span>
                             </div>
 
                             <div class="form-group full">
-                                <label for="buyerEmail">Email Address *</label>
-                                <input type="email" id="buyerEmail" placeholder="you@example.com" required maxlength="120">
+                                <label for="buyerEmail" data-i18n="checkout.email">Email Address *</label>
+                                <input type="email" id="buyerEmail" placeholder="you@example.com" data-i18n-placeholder="checkout.emailPh" required maxlength="120">
                                 <span class="field-error" id="errBuyerEmail"></span>
                             </div>
 
                             <div class="form-group full">
-                                <label for="addressLine">Street / House Address *</label>
-                                <input type="text" id="addressLine" placeholder="House no., street, landmark" required maxlength="200">
+                                <label for="addressLine" data-i18n="checkout.street">Street / House Address *</label>
+                                <input type="text" id="addressLine" placeholder="House no., street, landmark" data-i18n-placeholder="checkout.streetPh" required maxlength="200">
                                 <span class="field-error" id="errAddressLine"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="addressCity">City *</label>
-                                <input type="text" id="addressCity" placeholder="e.g. Bengaluru" required maxlength="80">
+                                <label for="addressCity" data-i18n="checkout.city">City *</label>
+                                <input type="text" id="addressCity" placeholder="e.g. Bengaluru" data-i18n-placeholder="checkout.cityPh" required maxlength="80">
                                 <span class="field-error" id="errAddressCity"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="addressState">State *</label>
-                                <input type="text" id="addressState" placeholder="e.g. Karnataka" required maxlength="80">
+                                <label for="addressState" data-i18n="checkout.state">State *</label>
+                                <input type="text" id="addressState" placeholder="e.g. Karnataka" data-i18n-placeholder="checkout.statePh" required maxlength="80">
                                 <span class="field-error" id="errAddressState"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="addressPincode">PIN Code *</label>
-                                <input type="text" id="addressPincode" placeholder="6-digit PIN code" required maxlength="10">
+                                <label for="addressPincode" data-i18n="checkout.pincode">PIN Code *</label>
+                                <input type="text" id="addressPincode" placeholder="6-digit PIN code" data-i18n-placeholder="checkout.pincodePh" required maxlength="10">
                                 <span class="field-error" id="errAddressPincode"></span>
                             </div>
 
                             <div class="form-group">
-                                <label for="deliveryNotes">Delivery Instructions (Optional)</label>
-                                <input type="text" id="deliveryNotes" placeholder="e.g. Call on arrival" maxlength="160">
+                                <label for="deliveryNotes" data-i18n="checkout.notes">Delivery Instructions (Optional)</label>
+                                <input type="text" id="deliveryNotes" placeholder="e.g. Call on arrival" data-i18n-placeholder="checkout.notesPh" maxlength="160">
                             </div>
                         </div>
                     </form>
@@ -128,23 +133,23 @@
                 <!-- SIMULATED PAYMENT -->
                 <section class="card">
                     <div class="card-header">
-                        <h2><span class="step-badge">3</span> Payment Method</h2>
-                        <span class="demo-pill">Demo Only</span>
+                        <h2 data-i18n-tail="checkout.step3"><span class="step-badge">3</span> Payment Method</h2>
+                        <span class="demo-pill" data-i18n="checkout.demoOnly">Demo Only</span>
                     </div>
 
                     <div class="payment-options" id="paymentOptions">
                         <label class="payment-option selected" data-method="Demo UPI">
                             <div class="payment-option-top">
-                                <span class="payment-option-label">
+                                <span class="payment-option-label" data-i18n-tail="checkout.demoUpi">
                                     <input type="radio" name="paymentMethod" value="Demo UPI" checked>
                                     Demo UPI
                                 </span>
-                                <span class="demo-pill">Instant Demo</span>
+                                <span class="demo-pill" data-i18n="checkout.instantDemo">Instant Demo</span>
                             </div>
-                            <p class="payment-option-desc">Simulated UPI flow for demonstration. No real UPI PIN or bank login required.</p>
+                            <p class="payment-option-desc" data-i18n="checkout.demoUpiDesc">Simulated UPI flow for demonstration. No real UPI PIN or bank login required.</p>
                             <div class="payment-subpanel">
                                 <div class="form-group">
-                                    <label for="demoUpiId">Demo UPI Handle (no real ID needed)</label>
+                                    <label for="demoUpiId" data-i18n="checkout.demoUpiLabel">Demo UPI Handle (no real ID needed)</label>
                                     <input type="text" id="demoUpiId" value="demo.buyer@gwpupi" maxlength="60">
                                 </div>
                             </div>
@@ -152,17 +157,17 @@
 
                         <label class="payment-option" data-method="Demo Card Payment">
                             <div class="payment-option-top">
-                                <span class="payment-option-label">
+                                <span class="payment-option-label" data-i18n-tail="checkout.demoCard">
                                     <input type="radio" name="paymentMethod" value="Demo Card Payment">
                                     Demo Card Payment
                                 </span>
-                                <span class="demo-pill">Test Card</span>
+                                <span class="demo-pill" data-i18n="checkout.testCard">Test Card</span>
                             </div>
-                            <p class="payment-option-desc">Simulated card authorization using a built-in demo test card. Real card numbers and CVVs are never collected.</p>
+                            <p class="payment-option-desc" data-i18n="checkout.demoCardDesc">Simulated card authorization using a built-in demo test card. Real card numbers and CVVs are never collected.</p>
                             <div class="payment-subpanel">
                                 <div class="demo-card-badge">
                                     <div>
-                                        <small>Simulated Test Card</small>
+                                        <small data-i18n="checkout.simCard">Simulated Test Card</small>
                                         <strong>•••• •••• •••• 4242</strong>
                                     </div>
                                     <span>DEMO VISA</span>
@@ -172,13 +177,13 @@
 
                         <label class="payment-option" data-method="Cash on Delivery">
                             <div class="payment-option-top">
-                                <span class="payment-option-label">
+                                <span class="payment-option-label" data-i18n-tail="checkout.cod">
                                     <input type="radio" name="paymentMethod" value="Cash on Delivery">
                                     Cash on Delivery
                                 </span>
-                                <span class="demo-pill">Pay at Doorstep</span>
+                                <span class="demo-pill" data-i18n="checkout.payAtDoorstep">Pay at Doorstep</span>
                             </div>
-                            <p class="payment-option-desc">Confirm your order now and pay in cash when the item arrives.</p>
+                            <p class="payment-option-desc" data-i18n="checkout.codDesc">Confirm your order now and pay in cash when the item arrives.</p>
                         </label>
                     </div>
                 </section>
@@ -187,29 +192,29 @@
             <!-- ORDER SUMMARY -->
             <aside class="card summary-card">
                 <div class="card-header">
-                    <h2>Order Summary</h2>
+                    <h2 data-i18n="checkout.summary">Order Summary</h2>
                 </div>
 
                 <div class="summary-row">
-                    <span>Item Price (<span id="summaryQtyLabel">1</span> × <span id="summaryUnitLabel">₹0</span>)</span>
+                    <span><span data-i18n="checkout.itemPrice">Item Price</span> (<span id="summaryQtyLabel">1</span> × <span id="summaryUnitLabel">₹0</span>)</span>
                     <strong id="summarySubtotal">₹0</strong>
                 </div>
                 <div class="summary-row">
-                    <span>Community Delivery</span>
-                    <span class="free-tag">Free</span>
+                    <span data-i18n="checkout.communityDelivery">Community Delivery</span>
+                    <span class="free-tag" data-i18n="checkout.free">Free</span>
                 </div>
                 <div class="summary-row">
-                    <span>Platform Fee</span>
+                    <span data-i18n="checkout.platformFee">Platform Fee</span>
                     <span class="free-tag">₹0</span>
                 </div>
                 <div class="summary-row total">
-                    <span>Total Payable</span>
+                    <span data-i18n="checkout.totalPayable">Total Payable</span>
                     <span id="summaryTotal">₹0</span>
                 </div>
 
-                <button type="button" class="primary-btn" id="placeOrderBtn">Pay Now →</button>
+                <button type="button" class="primary-btn" id="placeOrderBtn" data-i18n="checkout.payNow">Pay Now →</button>
                 <p class="form-status-msg" id="checkoutStatusMsg"></p>
-                <p class="secure-note">Orders are saved only after you confirm. Demo payments never process real money.</p>
+                <p class="secure-note" data-i18n="checkout.secureNote">Orders are saved only after you confirm. Demo payments never process real money.</p>
             </aside>
         </div>
     </main>
@@ -219,8 +224,8 @@
         <div class="processing-box">
             <div class="spinner" id="processingSpinner"></div>
             <div class="check-circle" id="processingCheck" style="display:none;">✓</div>
-            <h3 id="processingTitle">Simulating Demo Payment...</h3>
-            <p id="processingDesc">Authorizing your demonstration payment safely without real charges.</p>
+            <h3 id="processingTitle" data-i18n="checkout.simTitle">Simulating Demo Payment...</h3>
+            <p id="processingDesc" data-i18n="checkout.simDesc">Authorizing your demonstration payment safely without real charges.</p>
         </div>
     </div>
 
@@ -228,30 +233,31 @@
     <div class="modal" id="checkoutAuthModal" role="dialog" aria-modal="true">
         <div class="modal-box">
             <button type="button" class="close-btn" id="closeAuthModalBtn">×</button>
-            <h2>Sign in to Checkout</h2>
-            <p>Sign in with your GiveWithPurpose account so your order is linked to your Purchase History.</p>
+            <h2 data-i18n="checkout.modalTitle">Sign in to Checkout</h2>
+            <p data-i18n="checkout.modalSub">Sign in with your GiveWithPurpose account so your order is linked to your Purchase History.</p>
 
             <form id="checkoutLoginForm">
-                <input type="email" id="checkoutLoginEmail" placeholder="Email address" required>
-                <input type="password" id="checkoutLoginPassword" placeholder="Password" required>
-                <button type="submit" class="primary-btn">Log in & Continue →</button>
+                <input type="email" id="checkoutLoginEmail" placeholder="Email address" data-i18n-placeholder="modal.emailPh" required>
+                <input type="password" id="checkoutLoginPassword" placeholder="Password" data-i18n-placeholder="modal.loginPasswordPh" required>
+                <button type="submit" class="primary-btn" data-i18n="checkout.loginAndContinue">Log in & Continue →</button>
                 <p class="form-status-msg" id="checkoutLoginMsg"></p>
             </form>
 
             <div class="modal-divider">
-                <p style="margin-top:0;font-weight:600;color:var(--dark-green);">New to GiveWithPurpose?</p>
+                <p style="margin-top:0;font-weight:600;color:var(--dark-green);" data-i18n="checkout.newUser">New to GiveWithPurpose?</p>
                 <form id="checkoutSignupForm">
-                    <input type="text" id="checkoutSignupName" placeholder="Your name" required>
-                    <input type="email" id="checkoutSignupEmail" placeholder="Email address" required>
-                    <input type="password" id="checkoutSignupPassword" placeholder="Password (min 6 characters)" required>
-                    <input type="text" id="checkoutSignupCity" placeholder="City" required>
-                    <button type="submit" class="secondary-btn" style="width:100%;">Create Account & Continue →</button>
+                    <input type="text" id="checkoutSignupName" placeholder="Your name" data-i18n-placeholder="modal.namePh" required>
+                    <input type="email" id="checkoutSignupEmail" placeholder="Email address" data-i18n-placeholder="modal.emailPh" required>
+                    <input type="password" id="checkoutSignupPassword" placeholder="Password (min 6 characters)" data-i18n-placeholder="modal.passwordMinPh" required>
+                    <input type="text" id="checkoutSignupCity" placeholder="City" data-i18n-placeholder="modal.cityPh" required>
+                    <button type="submit" class="secondary-btn" style="width:100%;" data-i18n="checkout.createAndContinue">Create Account & Continue →</button>
                     <p class="form-status-msg" id="checkoutSignupMsg"></p>
                 </form>
             </div>
         </div>
     </div>
 
+    <script src="i18n.js"></script>
     <script type="module" src="checkout.js"></script>
 </body>
 </html>

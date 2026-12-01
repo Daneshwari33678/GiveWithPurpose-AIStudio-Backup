@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NGO & Verification Portal | GiveWithPurpose</title>
+    <title data-i18n="meta.ngoPortalTitle">NGO & Verification Portal | GiveWithPurpose</title>
     <link rel="stylesheet" href="ngo-portal.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,165 +12,171 @@
 <body>
 
     <header class="portal-header">
-        <a href="index.html#donate" class="back-link">← Back to Donate</a>
+        <a href="index.html#donate" class="back-link" data-i18n="portal.backToDonate">← Back to Donate</a>
         <a href="index.html" class="brand-logo">
             <span class="brand-logo-icon">♡</span>
             <span>Give<span>With</span>Purpose</span>
         </a>
         <div class="header-actions">
-            <span id="portalUserLabel">Not signed in</span>
-            <button type="button" class="pill-btn" id="portalLogoutBtn" style="display:none;">Sign Out</button>
+            <select id="languageSelect" class="lang-select" aria-label="Language">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+            <span id="portalUserLabel" data-i18n="portal.notSignedIn">Not signed in</span>
+            <button type="button" class="pill-btn" id="portalLogoutBtn" style="display:none;" data-i18n="portal.signOut">Sign Out</button>
         </div>
     </header>
 
     <main class="portal-container">
         <div class="portal-hero">
-            <span class="eyebrow">ORGANISATION & ADMIN PORTAL</span>
-            <h1>NGO Dashboard & Verification</h1>
-            <p>
+            <span class="eyebrow" data-i18n="portal.eyebrow">ORGANISATION PORTAL</span>
+            <h1 data-i18n="portal.title">NGO Login, Registration & Dashboard</h1>
+            <p data-i18n="portal.subtitle">
                 Log in with a verified or demonstration NGO account to manage donation requirement listings,
-                register a new organisation (starts as Pending Verification), or open the Administrator panel.
+                or register a new organisation (remains Pending Verification until manually approved).
             </p>
         </div>
 
         <div class="notice-banner notice-info" id="previewModeBanner" style="display:none;">
-            <span><strong>Local Preview Mode:</strong> Firebase keys are not configured in environment yet. NGO registration, demo accounts, dashboard, and admin approval run in local preview storage.</span>
+            <span data-i18n="portal.previewBanner">Local Preview Mode: Firebase keys are not configured in environment yet. NGO registration, demo accounts, and dashboard run in local preview storage.</span>
         </div>
 
         <div class="portal-tabs">
-            <button type="button" class="tab-btn active" data-tab="auth">NGO Login & Registration</button>
-            <button type="button" class="tab-btn" data-tab="dashboard">NGO Dashboard</button>
-            <button type="button" class="tab-btn" data-tab="admin">Admin Verification</button>
+            <button type="button" class="tab-btn active" data-tab="auth" data-i18n="portal.tabAuth">NGO Login & Registration</button>
+            <button type="button" class="tab-btn" data-tab="dashboard" data-i18n="portal.tabDashboard">NGO Dashboard</button>
         </div>
 
         <!-- TAB 1: AUTH & REGISTRATION -->
         <section class="tab-panel active" id="tab-auth">
             <div class="two-col">
                 <div class="card">
-                    <h2>NGO Sign In</h2>
-                    <p class="card-sub">Sign in with your NGO email and password to access your organisation dashboard.</p>
+                    <h2 data-i18n="portal.signInTitle">NGO Sign In</h2>
+                    <p class="card-sub" data-i18n="portal.signInSub">Sign in with your NGO email and password to access your organisation dashboard.</p>
 
                     <form id="ngoLoginForm">
                         <div class="form-group">
-                            <label for="ngoLoginEmail">Organisation Email</label>
-                            <input type="email" id="ngoLoginEmail" placeholder="e.g. contact@sahayavidya.demo" required>
+                            <label for="ngoLoginEmail" data-i18n="portal.orgEmail">Organisation Email</label>
+                            <input type="email" id="ngoLoginEmail" placeholder="e.g. contact@sahayavidya.demo" data-i18n-placeholder="portal.orgEmailPh" required>
                         </div>
                         <div class="form-group">
-                            <label for="ngoLoginPassword">Password</label>
-                            <input type="password" id="ngoLoginPassword" placeholder="Enter your password" required>
+                            <label for="ngoLoginPassword" data-i18n="portal.password">Password</label>
+                            <input type="password" id="ngoLoginPassword" placeholder="Enter your password" data-i18n-placeholder="portal.passwordPh" required>
                         </div>
-                        <button type="submit" class="primary-btn" style="width:100%;">Sign In to NGO Dashboard →</button>
+                        <button type="submit" class="primary-btn" style="width:100%;" data-i18n="portal.signInBtn">Sign In to NGO Dashboard →</button>
                         <p class="status-msg" id="ngoLoginMsg"></p>
                     </form>
 
                     <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
-                        <h3 style="font-size:15px;color:var(--dark-green);margin-bottom:4px;">Pre-Verified Demonstration NGO Accounts</h3>
-                        <p class="card-sub" style="margin-bottom:10px;">
+                        <h3 style="font-size:15px;color:var(--dark-green);margin-bottom:4px;" data-i18n="portal.demoHeading">Pre-Verified Demonstration NGO Accounts</h3>
+                        <p class="card-sub" style="margin-bottom:10px;" data-i18n="portal.demoSub">
                             These fictional sample organisations are clearly marked as pre-verified demonstration accounts (not government-verified entities).
-                            An administrator can initialise them in the Admin Verification tab with a chosen presentation password.
+                            Select an account below to prefill its email for NGO login.
                         </p>
                         <div class="demo-catalog-grid" id="demoCatalogList"></div>
                     </div>
                 </div>
 
                 <div class="card">
-                    <h2>Register a New NGO</h2>
-                    <p class="card-sub">
-                        Normal NGO registration remains <strong>Pending Verification</strong> until an authorised administrator approves your organisation.
+                    <h2 data-i18n="portal.registerTitle">Register a New NGO</h2>
+                    <p class="card-sub" data-i18n="portal.registerSub">
+                        Normal NGO registration remains Pending Verification until an authorised administrator approves your organisation.
                     </p>
 
                     <form id="ngoRegisterForm">
                         <div class="form-grid">
                             <div class="form-group full">
-                                <label for="regNgoName">Organisation Name *</label>
-                                <input type="text" id="regNgoName" placeholder="e.g. Hope Literacy Collective" required maxlength="120">
+                                <label for="regNgoName" data-i18n="portal.regName">Organisation Name *</label>
+                                <input type="text" id="regNgoName" placeholder="e.g. Hope Literacy Collective" data-i18n-placeholder="portal.regNamePh" required maxlength="120">
                             </div>
 
                             <div class="form-group">
-                                <label for="regNgoEmail">Contact Email *</label>
-                                <input type="email" id="regNgoEmail" placeholder="contact@organisation.org" required maxlength="120">
+                                <label for="regNgoEmail" data-i18n="portal.regEmail">Contact Email *</label>
+                                <input type="email" id="regNgoEmail" placeholder="contact@organisation.org" data-i18n-placeholder="portal.regEmailPh" required maxlength="120">
                             </div>
 
                             <div class="form-group">
-                                <label for="regNgoPassword">Password (min 6 chars) *</label>
-                                <input type="password" id="regNgoPassword" placeholder="Create password" minlength="6" required>
+                                <label for="regNgoPassword" data-i18n="portal.regPassword">Password (min 6 chars) *</label>
+                                <input type="password" id="regNgoPassword" placeholder="Create password" data-i18n-placeholder="portal.regPasswordPh" minlength="6" required>
                             </div>
 
                             <div class="form-group full">
-                                <label for="regNgoType">Registration Type *</label>
+                                <label for="regNgoType" data-i18n="portal.regType">Registration Type *</label>
                                 <select id="regNgoType" required>
-                                    <option value="">Select registration type</option>
-                                    <option value="Registered Trust (Indian Trusts Act)">Registered Trust (Indian Trusts Act)</option>
-                                    <option value="Registered Society (Societies Registration Act)">Registered Society (Societies Registration Act)</option>
-                                    <option value="Section 8 Non-Profit Company">Section 8 Non-Profit Company</option>
-                                    <option value="Public Charitable Organisation">Public Charitable Organisation</option>
+                                    <option value="" data-i18n="portal.regTypeSelect">Select registration type</option>
+                                    <option value="Registered Trust (Indian Trusts Act)" data-i18n="portal.regTypeTrust">Registered Trust (Indian Trusts Act)</option>
+                                    <option value="Registered Society (Societies Registration Act)" data-i18n="portal.regTypeSociety">Registered Society (Societies Registration Act)</option>
+                                    <option value="Section 8 Non-Profit Company" data-i18n="portal.regTypeSec8">Section 8 Non-Profit Company</option>
+                                    <option value="Public Charitable Organisation" data-i18n="portal.regTypePublic">Public Charitable Organisation</option>
                                 </select>
                             </div>
 
                             <div class="form-group">
-                                <label for="regNgoCity">City *</label>
-                                <input type="text" id="regNgoCity" placeholder="e.g. Bengaluru" required maxlength="80">
+                                <label for="regNgoCity" data-i18n="portal.regCity">City *</label>
+                                <input type="text" id="regNgoCity" placeholder="e.g. Bengaluru" data-i18n-placeholder="portal.regCityPh" required maxlength="80">
                             </div>
 
                             <div class="form-group">
-                                <label for="regNgoPhone">Contact Phone *</label>
-                                <input type="tel" id="regNgoPhone" placeholder="+91 98..." required maxlength="20">
+                                <label for="regNgoPhone" data-i18n="portal.regPhone">Contact Phone *</label>
+                                <input type="tel" id="regNgoPhone" placeholder="+91 98..." data-i18n-placeholder="portal.regPhonePh" required maxlength="20">
                             </div>
 
                             <div class="form-group full">
-                                <label for="regNgoAddress">Drop-off Address *</label>
-                                <input type="text" id="regNgoAddress" placeholder="Street, area, PIN code" required maxlength="200">
+                                <label for="regNgoAddress" data-i18n="portal.regAddress">Drop-off Address *</label>
+                                <input type="text" id="regNgoAddress" placeholder="Street, area, PIN code" data-i18n-placeholder="portal.regAddressPh" required maxlength="200">
                             </div>
 
                             <div class="form-group full">
-                                <label for="regNgoFocus">Primary Focus Area *</label>
-                                <input type="text" id="regNgoFocus" placeholder="e.g. Children's Education & Books" required maxlength="120">
+                                <label for="regNgoFocus" data-i18n="portal.regFocus">Primary Focus Area *</label>
+                                <input type="text" id="regNgoFocus" placeholder="e.g. Children's Education & Books" data-i18n-placeholder="portal.regFocusPh" required maxlength="120">
                             </div>
 
                             <div class="form-group full">
-                                <label for="regNgoDesc">Organisation Profile & Mission *</label>
-                                <textarea id="regNgoDesc" placeholder="Describe your community work and who benefits from donations" required maxlength="500"></textarea>
+                                <label for="regNgoDesc" data-i18n="portal.regDesc">Organisation Profile & Mission *</label>
+                                <textarea id="regNgoDesc" placeholder="Describe your community work and who benefits from donations" data-i18n-placeholder="portal.regDescPh" required maxlength="500"></textarea>
                             </div>
 
                             <div class="form-group full">
-                                <label for="regNgoRefNumber">Government Registration Certificate / Reference Number *</label>
+                                <label for="regNgoRefNumber" data-i18n="portal.regRefNum">Government Registration Certificate / Reference Number *</label>
                                 <input
                                     type="text"
                                     id="regNgoRefNumber"
                                     placeholder="e.g. TRUST/BLR/2021/0458 or Section-8 CIN"
+                                    data-i18n-placeholder="portal.regRefNumPh"
                                     required
                                     maxlength="120"
                                 >
-                                <span class="field-hint">
+                                <span class="field-hint" data-i18n="portal.regRefHint">
                                     Enter your official registration certificate or reference number for administrator verification.
                                 </span>
                             </div>
 
                             <div class="form-group full">
-                                <label for="regNgoDocRef">Certificate Document Filename / Reference Note (Optional)</label>
+                                <label for="regNgoDocRef" data-i18n="portal.regDocRef">Certificate Document Filename / Reference Note (Optional)</label>
                                 <input
                                     type="text"
                                     id="regNgoDocRef"
                                     placeholder="e.g. Trust_Deed_Certificate.pdf or NGO Darpan ID"
+                                    data-i18n-placeholder="portal.regDocRefPh"
                                     maxlength="160"
                                 >
-                                <span class="field-hint">
+                                <span class="field-hint" data-i18n="portal.regDocHint">
                                     Reference label only — no file is uploaded.
                                 </span>
                             </div>
 
                             <div class="form-group">
-                                <label for="regBooksNeed">Initial Books Needed</label>
+                                <label for="regBooksNeed" data-i18n="portal.regBooksNeed">Initial Books Needed</label>
                                 <input type="number" id="regBooksNeed" min="0" step="1" value="25">
                             </div>
 
                             <div class="form-group">
-                                <label for="regClothesNeed">Initial Clothes Needed</label>
+                                <label for="regClothesNeed" data-i18n="portal.regClothesNeed">Initial Clothes Needed</label>
                                 <input type="number" id="regClothesNeed" min="0" step="1" value="15">
                             </div>
                         </div>
 
-                        <button type="submit" class="primary-btn" id="ngoRegisterBtn" style="width:100%;">Submit NGO Registration →</button>
+                        <button type="submit" class="primary-btn" id="ngoRegisterBtn" style="width:100%;" data-i18n="portal.regSubmit">Submit NGO Registration →</button>
                         <p class="status-msg" id="ngoRegisterMsg"></p>
                     </form>
                 </div>
@@ -180,9 +186,9 @@
         <!-- TAB 2: NGO DASHBOARD -->
         <section class="tab-panel" id="tab-dashboard">
             <div id="ngoDashboardEmpty" class="card">
-                <h2>Sign in as an NGO</h2>
-                <p class="card-sub">Log in with a verified, demonstration, or newly registered NGO account to view and manage your dashboard.</p>
-                <button type="button" class="primary-btn" id="goToLoginTabBtn">Go to NGO Login →</button>
+                <h2 data-i18n="portal.dashSignInTitle">Sign in as an NGO</h2>
+                <p class="card-sub" data-i18n="portal.dashSignInSub">Log in with a verified, demonstration, or newly registered NGO account to view and manage your dashboard.</p>
+                <button type="button" class="primary-btn" id="goToLoginTabBtn" data-i18n="portal.goToLoginBtn">Go to NGO Login →</button>
             </div>
 
             <div id="ngoDashboardContent" style="display:none;">
@@ -191,61 +197,61 @@
                 <div class="stats-row">
                     <div class="stat-card">
                         <strong id="dashBooksNeed">0</strong>
-                        <span>Books Currently Needed</span>
+                        <span data-i18n="portal.statBooksNeed">Books Currently Needed</span>
                     </div>
                     <div class="stat-card">
                         <strong id="dashClothesNeed">0</strong>
-                        <span>Clothes Currently Needed</span>
+                        <span data-i18n="portal.statClothesNeed">Clothes Currently Needed</span>
                     </div>
                     <div class="stat-card">
                         <strong id="dashReqCount">0</strong>
-                        <span>Requirement Listings</span>
+                        <span data-i18n="portal.statReqCount">Requirement Listings</span>
                     </div>
                     <div class="stat-card">
                         <strong id="dashDonationsCount">0</strong>
-                        <span>Incoming Donations</span>
+                        <span data-i18n="portal.statDonationsCount">Incoming Donations</span>
                     </div>
                 </div>
 
                 <div class="two-col">
                     <div class="card">
-                        <h2>Donation Requirement Listings</h2>
-                        <p class="card-sub">Manage your active needs. Donors see these requirements in the Donate section.</p>
+                        <h2 data-i18n="portal.reqTitle">Donation Requirement Listings</h2>
+                        <p class="card-sub" data-i18n="portal.reqSub">Manage your active needs. Donors see these requirements in the Donate section.</p>
                         <div id="dashRequirementsList"></div>
 
                         <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);">
-                            <h3 style="font-size:16px;color:var(--dark-green);margin-bottom:12px;">Add Requirement Listing</h3>
+                            <h3 style="font-size:16px;color:var(--dark-green);margin-bottom:12px;" data-i18n="portal.addReqTitle">Add Requirement Listing</h3>
                             <form id="addRequirementForm">
                                 <div class="form-grid">
                                     <div class="form-group full">
-                                        <label for="reqTitle">Item / Requirement Title *</label>
-                                        <input type="text" id="reqTitle" placeholder="e.g. Class 8 Science Textbooks" required maxlength="120">
+                                        <label for="reqTitle" data-i18n="portal.reqItemTitle">Item / Requirement Title *</label>
+                                        <input type="text" id="reqTitle" placeholder="e.g. Class 8 Science Textbooks" data-i18n-placeholder="portal.reqItemTitlePh" required maxlength="120">
                                     </div>
                                     <div class="form-group">
-                                        <label for="reqCategory">Category</label>
+                                        <label for="reqCategory" data-i18n="portal.reqCategory">Category</label>
                                         <select id="reqCategory">
-                                            <option value="Books">Books</option>
-                                            <option value="Clothes">Clothes</option>
+                                            <option value="Books" data-i18n="modal.optBooks">Books</option>
+                                            <option value="Clothes" data-i18n="modal.optClothes">Clothes</option>
                                         </select>
                                     </div>
                                     <div class="form-group">
-                                        <label for="reqQty">Quantity Needed *</label>
+                                        <label for="reqQty" data-i18n="portal.reqQty">Quantity Needed *</label>
                                         <input type="number" id="reqQty" min="1" step="1" value="20" required>
                                     </div>
                                     <div class="form-group">
-                                        <label for="reqUrgency">Urgency</label>
+                                        <label for="reqUrgency" data-i18n="portal.reqUrgency">Urgency</label>
                                         <select id="reqUrgency">
-                                            <option value="High">High</option>
-                                            <option value="Medium" selected>Medium</option>
-                                            <option value="Low">Low</option>
+                                            <option value="High" data-i18n="portal.urgHigh">High</option>
+                                            <option value="Medium" selected data-i18n="portal.urgMedium">Medium</option>
+                                            <option value="Low" data-i18n="portal.urgLow">Low</option>
                                         </select>
                                     </div>
                                     <div class="form-group">
-                                        <label for="reqNotes">Notes (Optional)</label>
-                                        <input type="text" id="reqNotes" placeholder="e.g. Clean condition" maxlength="140">
+                                        <label for="reqNotes" data-i18n="portal.reqNotes">Notes (Optional)</label>
+                                        <input type="text" id="reqNotes" placeholder="e.g. Clean condition" data-i18n-placeholder="portal.reqNotesPh" maxlength="140">
                                     </div>
                                 </div>
-                                <button type="submit" class="primary-btn">Add Requirement →</button>
+                                <button type="submit" class="primary-btn" data-i18n="portal.addReqBtn">Add Requirement →</button>
                                 <p class="status-msg" id="reqFormMsg"></p>
                             </form>
                         </div>
@@ -253,69 +259,16 @@
 
                     <div>
                         <div class="card">
-                            <h2>Organisation Profile</h2>
+                            <h2 data-i18n="portal.profileTitle">Organisation Profile</h2>
                             <p class="card-sub" id="dashProfileMeta"></p>
                             <div id="dashProfileDetails"></div>
                         </div>
 
                         <div class="card">
-                            <h2>Incoming Donations</h2>
-                            <p class="card-sub">Donations submitted directly to your organisation.</p>
+                            <h2 data-i18n="portal.incomingTitle">Incoming Donations</h2>
+                            <p class="card-sub" data-i18n="portal.incomingSub">Donations submitted directly to your organisation.</p>
                             <div id="dashIncomingDonations"></div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: ADMIN VERIFICATION & DEMO INITIALISATION -->
-        <section class="tab-panel" id="tab-admin">
-            <div class="notice-banner notice-danger" id="adminBlockedBanner" style="display:none;">
-                <span><strong>Access Restricted:</strong> Pre-verified demonstration NGO accounts and standard NGO accounts cannot approve or verify other NGOs. Sign in with an authorised administrator account.</span>
-            </div>
-
-            <div class="card" id="adminAuthCard">
-                <h2>Administrator Access</h2>
-                <p class="card-sub" id="adminAuthSubtitle">
-                    Enter your administrator passcode to verify pending NGOs and safely initialise pre-verified demonstration NGO accounts.
-                </p>
-
-                <form id="adminPasscodeForm" style="max-width:420px;">
-                    <div class="form-group">
-                        <label for="adminPasscodeInput" id="adminPasscodeLabel">Administrator Passcode</label>
-                        <input type="password" id="adminPasscodeInput" placeholder="Enter passcode (min 6 characters)" minlength="6" required>
-                    </div>
-                    <button type="submit" class="primary-btn" id="adminPasscodeBtn">Verify Administrator →</button>
-                    <p class="status-msg" id="adminAuthMsg"></p>
-                </form>
-            </div>
-
-            <div id="adminControls" style="display:none;">
-                <div class="two-col">
-                    <div class="card">
-                        <h2>Initialise Pre-Verified Demo NGO Accounts</h2>
-                        <p class="card-sub">
-                            Safely creates the 4 fictional pre-verified demonstration NGO accounts with sample profiles and donation requirements.
-                            Set a temporary presentation password below — passwords are never hardcoded or stored in the repository.
-                        </p>
-
-                        <form id="initDemoNgosForm">
-                            <div class="form-group">
-                                <label for="demoInitPassword">Presentation Password for Demo NGOs (min 6 chars)</label>
-                                <input type="password" id="demoInitPassword" placeholder="Choose a temporary password" minlength="6" required>
-                            </div>
-                            <button type="submit" class="primary-btn" id="initDemoNgosBtn">Initialise 4 Pre-Verified Demo NGOs →</button>
-                            <p class="status-msg" id="initDemoNgosMsg"></p>
-                        </form>
-                    </div>
-
-                    <div class="card">
-                        <h2>NGO Verification Queue</h2>
-                        <p class="card-sub">
-                            Review registered NGOs and their registration reference numbers. Newly registered organisations stay <strong>Pending Verification</strong> until approved here.
-                        </p>
-                        <p class="status-msg" id="adminQueueMsg" style="margin-top:0;margin-bottom:10px;"></p>
-                        <div id="adminNgoQueue">Loading NGOs...</div>
                     </div>
                 </div>
             </div>
@@ -323,6 +276,7 @@
     </main>
 
     <script src="demo-ngos.js"></script>
+    <script src="i18n.js"></script>
     <script type="module" src="ngo-portal.js"></script>
 </body>
 </html>

@@ -14,6 +14,9 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+const tr = (key, vars, fallback) =>
+  window.GWP_I18N ? window.GWP_I18N.t(key, vars) : (fallback ?? key);
+
 const productRaw = sessionStorage.getItem("selectedProduct");
 const checkoutMain = document.getElementById("checkoutMain");
 
@@ -42,13 +45,17 @@ if (productRaw) {
 }
 
 if (!parsedProduct) {
-  checkoutMain.innerHTML = `
-    <div class="empty-state">
-      <h2>No item selected for checkout</h2>
-      <p>Choose an item from the marketplace first to proceed with checkout.</p>
-      <a href="index.html" class="primary-btn" style="display:inline-block;width:auto;padding:12px 24px;">Return to Marketplace</a>
-    </div>
-  `;
+  const renderEmptyCheckout = () => {
+    checkoutMain.innerHTML = `
+      <div class="empty-state">
+        <h2>${tr("checkout.noItemTitle", null, "No item selected for checkout")}</h2>
+        <p>${tr("checkout.noItemDesc", null, "Choose an item from the marketplace first to proceed with checkout.")}</p>
+        <a href="index.html" class="primary-btn" style="display:inline-block;width:auto;padding:12px 24px;">${tr("checkout.returnMarket", null, "Return to Marketplace")}</a>
+      </div>
+    `;
+  };
+  renderEmptyCheckout();
+  if (window.GWP_I18N) window.GWP_I18N.onChange(renderEmptyCheckout);
 } else {
   const product = parsedProduct;
   const unitPrice = Math.max(0, Number(product.price) || 0);
@@ -68,11 +75,21 @@ if (!parsedProduct) {
     thumbEl.textContent = product.icon || "📦";
   }
 
-  document.getElementById("checkoutProductCategory").textContent = product.category || "Item";
-  document.getElementById("checkoutProductName").textContent = product.name || "Pre-loved Item";
-  document.getElementById("checkoutProductSeller").textContent = `Seller: ${product.seller || "Community Member"}`;
-  document.getElementById("checkoutProductCondition").textContent = `Condition: ${product.condition || "Not specified"}`;
-  document.getElementById("checkoutUnitPrice").textContent = `₹${unitPrice}`;
+  function renderCheckoutLabels() {
+    document.getElementById("checkoutProductCategory").textContent =
+      product.category === "book"
+        ? tr("market.catBook", null, "📚 Book")
+        : product.category === "clothes"
+          ? tr("market.catClothes", null, "👕 Clothing")
+          : (product.category || "Item");
+    document.getElementById("checkoutProductName").textContent = product.name || "Pre-loved Item";
+    document.getElementById("checkoutProductSeller").textContent =
+      `${tr("market.sellerPrefix", null, "Seller:")} ${product.seller || "Community Member"}`;
+    document.getElementById("checkoutProductCondition").textContent =
+      `${tr("details.conditionLabel", null, "Condition:")} ${product.condition || tr("details.notSpecified", null, "Not specified")}`;
+    document.getElementById("checkoutUnitPrice").textContent = `₹${unitPrice}`;
+  }
+  renderCheckoutLabels();
 
   const qtyInput = document.getElementById("checkoutQty");
   const placeOrderBtn = document.getElementById("placeOrderBtn");
@@ -108,6 +125,13 @@ if (!parsedProduct) {
   qtyInput.addEventListener("input", updateTotals);
   updateTotals();
 
+  function updatePayBtnLabel() {
+    placeOrderBtn.textContent =
+      selectedMethod === "Cash on Delivery"
+        ? tr("checkout.confirmCod", null, "Confirm Order (Cash on Delivery) →")
+        : tr("checkout.payNow", null, "Pay Now →");
+  }
+
   // Payment method selection
   const optionLabels = document.querySelectorAll(".payment-option");
   optionLabels.forEach((labelEl) => {
@@ -116,10 +140,7 @@ if (!parsedProduct) {
       optionLabels.forEach((el) => el.classList.remove("selected"));
       labelEl.classList.add("selected");
       selectedMethod = radio.value;
-      placeOrderBtn.textContent =
-        selectedMethod === "Cash on Delivery"
-          ? "Confirm Order (Cash on Delivery) →"
-          : "Pay Now →";
+      updatePayBtnLabel();
     });
   });
 
@@ -156,7 +177,7 @@ if (!parsedProduct) {
 
   if (!auth || !db) {
     demoModeBanner.style.display = "flex";
-    authUserLabel.textContent = "Preview Mode";
+    authUserLabel.textContent = tr("portal.previewMode", null, "Preview Mode");
   } else {
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
@@ -173,9 +194,21 @@ if (!parsedProduct) {
         prefillUserFields();
       } else {
         userProfile = null;
-        authUserLabel.textContent = "Not signed in";
+        authUserLabel.textContent = tr("portal.notSignedIn", null, "Not signed in");
         headerAuthBtn.style.display = "inline-block";
         authPromptBanner.style.display = "flex";
+      }
+    });
+  }
+
+  if (window.GWP_I18N) {
+    window.GWP_I18N.onChange(() => {
+      renderCheckoutLabels();
+      updatePayBtnLabel();
+      if (!auth || !db) {
+        authUserLabel.textContent = tr("portal.previewMode", null, "Preview Mode");
+      } else if (!currentUser) {
+        authUserLabel.textContent = tr("portal.notSignedIn", null, "Not signed in");
       }
     });
   }
@@ -246,31 +279,31 @@ if (!parsedProduct) {
     const notes = document.getElementById("deliveryNotes").value.trim();
 
     if (fullName.length < 2) {
-      document.getElementById("errBuyerName").textContent = "Please enter your full name.";
+      document.getElementById("errBuyerName").textContent = tr("checkout.errName", null, "Please enter your full name.");
       valid = false;
     }
     if (!/^[0-9+\-\s]{8,15}$/.test(phone)) {
-      document.getElementById("errBuyerPhone").textContent = "Enter a valid phone number.";
+      document.getElementById("errBuyerPhone").textContent = tr("checkout.errPhone", null, "Enter a valid phone number.");
       valid = false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      document.getElementById("errBuyerEmail").textContent = "Enter a valid email address.";
+      document.getElementById("errBuyerEmail").textContent = tr("checkout.errEmail", null, "Enter a valid email address.");
       valid = false;
     }
     if (addressLine.length < 5) {
-      document.getElementById("errAddressLine").textContent = "Please enter your street address.";
+      document.getElementById("errAddressLine").textContent = tr("checkout.errStreet", null, "Please enter your street address.");
       valid = false;
     }
     if (city.length < 2) {
-      document.getElementById("errAddressCity").textContent = "Please enter your city.";
+      document.getElementById("errAddressCity").textContent = tr("checkout.errCity", null, "Please enter your city.");
       valid = false;
     }
     if (state.length < 2) {
-      document.getElementById("errAddressState").textContent = "Please enter your state.";
+      document.getElementById("errAddressState").textContent = tr("checkout.errState", null, "Please enter your state.");
       valid = false;
     }
     if (!/^[0-9]{5,6}$/.test(pincode)) {
-      document.getElementById("errAddressPincode").textContent = "Enter a valid 6-digit PIN code.";
+      document.getElementById("errAddressPincode").textContent = tr("checkout.errPincode", null, "Enter a valid 6-digit PIN code.");
       valid = false;
     }
 
@@ -289,17 +322,17 @@ if (!parsedProduct) {
     check.style.display = "none";
     title.textContent =
       method === "Demo UPI"
-        ? "Processing Demo UPI Payment..."
-        : "Authorizing Demo Card Payment...";
-    desc.textContent = "Simulating payment confirmation. No real money is charged.";
+        ? tr("checkout.processingUpi", null, "Processing Demo UPI Payment...")
+        : tr("checkout.processingCard", null, "Authorizing Demo Card Payment...");
+    desc.textContent = tr("checkout.simulatingDesc", null, "Simulating payment confirmation. No real money is charged.");
     overlay.classList.add("show");
 
     return new Promise((resolve) => {
       setTimeout(() => {
         spinner.style.display = "none";
         check.style.display = "grid";
-        title.textContent = "Demo Payment Successful!";
-        desc.textContent = "Saving your confirmed order...";
+        title.textContent = tr("checkout.paymentSuccess", null, "Demo Payment Successful!");
+        desc.textContent = tr("checkout.savingOrder", null, "Saving your confirmed order...");
         setTimeout(() => {
           resolve();
         }, 700);
@@ -310,14 +343,14 @@ if (!parsedProduct) {
   placeOrderBtn.addEventListener("click", async () => {
     const activeUser = currentUser || auth?.currentUser || null;
     if (auth && db && !activeUser) {
-      statusMsg.textContent = "Please sign in first to place your order.";
+      statusMsg.textContent = tr("checkout.signInFirst", null, "Please sign in first to place your order.");
       openAuthModal();
       return;
     }
 
     const deliveryAddress = validateDeliveryForm();
     if (!deliveryAddress) {
-      statusMsg.textContent = "Please fix the highlighted delivery details.";
+      statusMsg.textContent = tr("checkout.fixDelivery", null, "Please fix the highlighted delivery details.");
       return;
     }
 
@@ -383,7 +416,7 @@ if (!parsedProduct) {
       window.location.href = `order-confirmation.html${queryStr}`;
     } catch (err) {
       document.getElementById("processingOverlay").classList.remove("show");
-      statusMsg.textContent = err?.message || "Could not place order. Please try again.";
+      statusMsg.textContent = err?.message || tr("checkout.orderFailed", null, "Could not place order. Please try again.");
       placeOrderBtn.disabled = false;
     }
   });

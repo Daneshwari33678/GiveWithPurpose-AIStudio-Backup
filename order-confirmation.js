@@ -2,6 +2,12 @@ import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
+const tr = (key, vars, fallback) =>
+  window.GWP_I18N ? window.GWP_I18N.t(key, vars) : (fallback ?? key);
+
+let currentRenderedOrder = null;
+let notFoundShown = false;
+
 function isSafeImageSrc(src) {
   if (typeof src !== "string") return false;
   return (
@@ -12,7 +18,9 @@ function isSafeImageSrc(src) {
 }
 
 function renderOrder(order) {
-  document.getElementById("confirmOrderId").textContent = `Order ID: ${order.orderId || "N/A"}`;
+  currentRenderedOrder = order;
+  document.getElementById("confirmOrderId").textContent =
+    tr("confirm.orderIdLabel", { id: order.orderId || "N/A" }, `Order ID: ${order.orderId || "N/A"}`);
 
   const thumbEl = document.getElementById("confirmProductThumb");
   if (isSafeImageSrc(order.product?.photo)) {
@@ -26,7 +34,8 @@ function renderOrder(order) {
   }
 
   document.getElementById("confirmProductName").textContent = order.product?.name || "Pre-loved Item";
-  document.getElementById("confirmProductSeller").textContent = `Seller: ${order.product?.seller || "Community Member"}`;
+  document.getElementById("confirmProductSeller").textContent =
+    `${tr("market.sellerPrefix", null, "Seller:")} ${order.product?.seller || "Community Member"}`;
   document.getElementById("confirmUnitPrice").textContent = `₹${order.price ?? 0}`;
   document.getElementById("confirmQuantity").textContent = String(order.quantity ?? 1);
   document.getElementById("confirmTotalAmount").textContent = `₹${order.totalAmount ?? 0}`;
@@ -43,13 +52,21 @@ function renderOrder(order) {
 }
 
 function renderNotFound() {
+  notFoundShown = true;
   document.getElementById("confirmationMain").innerHTML = `
     <div class="empty-state">
-      <h2>Order details unavailable</h2>
-      <p>We could not find this order or you do not have permission to view it.</p>
-      <a href="index.html" class="primary-btn" style="display:inline-block;width:auto;padding:12px 24px;">Back to Marketplace</a>
+      <h2>${tr("confirm.unavailableTitle", null, "Order details unavailable")}</h2>
+      <p>${tr("confirm.unavailableDesc", null, "We could not find this order or you do not have permission to view it.")}</p>
+      <a href="index.html" class="primary-btn" style="display:inline-block;width:auto;padding:12px 24px;">${tr("checkout.returnMarket", null, "Back to Marketplace")}</a>
     </div>
   `;
+}
+
+if (window.GWP_I18N) {
+  window.GWP_I18N.onChange(() => {
+    if (currentRenderedOrder) renderOrder(currentRenderedOrder);
+    else if (notFoundShown) renderNotFound();
+  });
 }
 
 const params = new URLSearchParams(window.location.search);

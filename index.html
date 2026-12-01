@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>GiveWithPurpose | Give. Reuse. Impact.</title>
+    <title data-i18n="meta.homeTitle">GiveWithPurpose | Give. Reuse. Impact.</title>
 
     <link rel="stylesheet" href="style.css">
 
@@ -26,25 +26,24 @@
         </a>
 
         <nav class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#marketplace">Buy</a>
-            <a href="#sell">Sell</a>
-            <a href="#donate">Donate</a>
-            <a href="#volunteer">Volunteer</a>
-            <a href="ngo-portal.html">NGO Portal</a>
+            <a href="#home" data-i18n="nav.home">Home</a>
+            <a href="#marketplace" data-i18n="nav.buy">Buy</a>
+            <a href="#sell" data-i18n="nav.sell">Sell</a>
+            <a href="#donate" data-i18n="nav.donate">Donate</a>
+            <a href="#volunteer" data-i18n="nav.volunteer">Volunteer</a>
+            <a href="ngo-portal.html" data-i18n="nav.ngoPortal">NGO Portal</a>
         </nav>
 
         <div class="nav-actions">
-            <select id="languageSelect">
-                <option>English</option>
-                <option>ಕನ್ನಡ</option>
-                <option>हिन्दी</option>
-                <option>தமிழ்</option>
+            <select id="languageSelect" aria-label="Language">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
             </select>
 
-            <a href="ngo-portal.html#dashboard" class="profile-btn" id="ngoPortalNavBtn" style="display:none">🏢 NGO Dashboard</a>
-            <button class="login-btn" onclick="openLogin()">Login</button>
-            <button class="profile-btn" id="profileBtn" style="display:none" onclick="openProfile()">👤 Profile</button>
+            <a href="ngo-portal.html#dashboard" class="profile-btn" id="ngoPortalNavBtn" style="display:none" data-i18n="nav.ngoDashboard">🏢 NGO Dashboard</a>
+            <button class="login-btn" onclick="openLogin()" data-i18n="nav.login">Login</button>
+            <button class="profile-btn" id="profileBtn" style="display:none" onclick="openProfile()" data-i18n="nav.profile">👤 Profile</button>
         </div>
 
     </div>
@@ -61,26 +60,23 @@
 
         <div class="hero-content">
 
-            <div class="small-badge">
+            <div class="small-badge" data-i18n="hero.badge">
                 ✦ Give more. Waste less. Impact more.
             </div>
 
-            <h1>
-                Give what you no longer need.
-                <span>Change someone's future.</span>
-            </h1>
+            <h1 data-i18n-lead="hero.titleLead">Give what you no longer need. <span data-i18n="hero.titleHighlight">Change someone's future.</span></h1>
 
-            <p>
+            <p data-i18n="hero.subtitle">
                 Buy pre-loved items, sell what you no longer use,
                 or donate directly to people and organisations that need them.
             </p>
 
             <div class="hero-buttons">
-                <button class="primary-btn" onclick="openDonation()">
+                <button class="primary-btn" onclick="openDonation()" data-i18n="hero.donateBtn">
                     Donate Now →
                 </button>
 
-                <button class="secondary-btn" onclick="goToSection('marketplace')">
+                <button class="secondary-btn" onclick="goToSection('marketplace')" data-i18n="hero.exploreBtn">
                     Explore Marketplace
                 </button>
             </div>
@@ -94,8 +90,8 @@
                 </div>
 
                 <div>
-                    <strong>1,200+ people</strong>
-                    <small>are already creating impact</small>
+                    <strong data-i18n="hero.trustCount">1,200+ people</strong>
+                    <small data-i18n="hero.trustSub">are already creating impact</small>
                 </div>
             </div>
 
@@ -108,8 +104,8 @@
             <div class="floating-card card-top">
                 <span>🌱</span>
                 <div>
-                    <strong>12 items reused</strong>
-                    <small>this week</small>
+                    <strong data-i18n="hero.floatTopTitle">12 items reused</strong>
+                    <small data-i18n="hero.floatTopSub">this week</small>
                 </div>
             </div>
 
@@ -130,8 +126,8 @@
                 </div>
 
                 <div class="visual-label">
-                    <strong>One small act.</strong>
-                    <span>A meaningful impact.</span>
+                    <strong data-i18n="hero.visualTitle">One small act.</strong>
+                    <span data-i18n="hero.visualSub">A meaningful impact.</span>
                 </div>
 
             </div>
@@ -139,8 +135,8 @@
             <div class="floating-card card-bottom">
                 <span class="location-icon">📍</span>
                 <div>
-                    <strong>NGO near you</strong>
-                    <small>Needs 45 books</small>
+                    <strong data-i18n="hero.floatBottomTitle">NGO near you</strong>
+                    <small data-i18n="hero.floatBottomSub">Needs 45 books</small>
                 </div>
             </div>
 
@@ -154,22 +150,22 @@
 
         <div class="stat">
             <strong>1,248+</strong>
-            <span>Items donated</span>
+            <span data-i18n="hero.statDonated">Items donated</span>
         </div>
 
         <div class="stat">
             <strong>32</strong>
-            <span>Verified NGOs</span>
+            <span data-i18n="hero.statNgos">Verified NGOs</span>
         </div>
 
         <div class="stat">
             <strong>186</strong>
-            <span>Successful deliveries</span>
+            <span data-i18n="hero.statDeliveries">Successful deliveries</span>
         </div>
 
         <div class="stat">
             <strong>4,920+</strong>
-            <span>People impacted</span>
+            <span data-i18n="hero.statImpacted">People impacted</span>
         </div>
 
     </div>
@@ -181,9 +177,9 @@
 <section class="section purpose-section">
 
     <div class="section-heading centered">
-        <span class="eyebrow">ONE PLATFORM</span>
-        <h2>There are many ways to make an impact.</h2>
-        <p>
+        <span class="eyebrow" data-i18n="purpose.eyebrow">ONE PLATFORM</span>
+        <h2 data-i18n="purpose.heading">There are many ways to make an impact.</h2>
+        <p data-i18n="purpose.subtitle">
             Whether you want to buy, sell, donate or volunteer,
             GiveWithPurpose connects you to the right people.
         </p>
@@ -195,45 +191,45 @@
         <div class="purpose-card green-card">
             <div class="purpose-icon">🛍️</div>
             <span>01</span>
-            <h3>Buy Pre-Loved</h3>
-            <p>
+            <h3 data-i18n="purpose.buyTitle">Buy Pre-Loved</h3>
+            <p data-i18n="purpose.buyDesc">
                 Find useful books and clothes at affordable prices
                 while keeping good items in circulation.
             </p>
-            <a href="#marketplace">Explore items →</a>
+            <a href="#marketplace" data-i18n="purpose.buyLink">Explore items →</a>
         </div>
 
         <div class="purpose-card pink-card">
             <div class="purpose-icon">🏷️</div>
             <span>02</span>
-            <h3>Sell Responsibly</h3>
-            <p>
+            <h3 data-i18n="purpose.sellTitle">Sell Responsibly</h3>
+            <p data-i18n="purpose.sellDesc">
                 Give your unused belongings another life and
                 earn money from them.
             </p>
-            <a href="#sell">Sell an item →</a>
+            <a href="#sell" data-i18n="purpose.sellLink">Sell an item →</a>
         </div>
 
         <div class="purpose-card orange-card">
             <div class="purpose-icon">💚</div>
             <span>03</span>
-            <h3>Donate With Purpose</h3>
-            <p>
+            <h3 data-i18n="purpose.donateTitle">Donate With Purpose</h3>
+            <p data-i18n="purpose.donateDesc">
                 See exactly what nearby NGOs and communities
                 currently need before donating.
             </p>
-            <a href="#donate">Find an NGO →</a>
+            <a href="#donate" data-i18n="purpose.donateLink">Find an NGO →</a>
         </div>
 
         <div class="purpose-card purple-card">
             <div class="purpose-icon">🚲</div>
             <span>04</span>
-            <h3>Become a Volunteer</h3>
-            <p>
+            <h3 data-i18n="purpose.volunteerTitle">Become a Volunteer</h3>
+            <p data-i18n="purpose.volunteerDesc">
                 Help transport donations from donors to organisations
                 that need them.
             </p>
-            <a href="#volunteer">Volunteer →</a>
+            <a href="#volunteer" data-i18n="purpose.volunteerLink">Volunteer →</a>
         </div>
 
     </div>
@@ -247,12 +243,12 @@
     <div class="section-heading-row">
 
         <div>
-            <span class="eyebrow">THRIFT MARKET</span>
-            <h2>Good things deserve another life.</h2>
-            <p>Discover affordable books and clothes from verified sellers.</p>
+            <span class="eyebrow" data-i18n="market.eyebrow">THRIFT MARKET</span>
+            <h2 data-i18n="market.heading">Good things deserve another life.</h2>
+            <p data-i18n="market.subtitle">Discover affordable books and clothes from verified sellers.</p>
         </div>
 
-        <button class="outline-btn" onclick="goToSection('sell')">
+        <button class="outline-btn" onclick="goToSection('sell')" data-i18n="market.sellBtn">
             Sell an item +
         </button>
 
@@ -261,15 +257,15 @@
 
     <div class="filter-row">
 
-        <button class="filter-btn active" onclick="filterProducts('all', this)">
+        <button class="filter-btn active" onclick="filterProducts('all', this)" data-i18n="market.filterAll">
             All Items
         </button>
 
-        <button class="filter-btn" onclick="filterProducts('book', this)">
+        <button class="filter-btn" onclick="filterProducts('book', this)" data-i18n="market.filterBooks">
             📚 Books
         </button>
 
-        <button class="filter-btn" onclick="filterProducts('clothes', this)">
+        <button class="filter-btn" onclick="filterProducts('clothes', this)" data-i18n="market.filterClothes">
             👕 Clothes
         </button>
 
@@ -288,14 +284,11 @@
 
         <div class="donation-intro">
 
-            <span class="eyebrow">DONATE SMARTER</span>
+            <span class="eyebrow" data-i18n="donate.eyebrow">DONATE SMARTER</span>
 
-            <h2>
-                Don't just donate.
-                <span>Donate where it matters.</span>
-            </h2>
+            <h2 data-i18n-lead="donate.titleLead">Don't just donate. <span data-i18n="donate.titleHighlight">Donate where it matters.</span></h2>
 
-            <p>
+            <p data-i18n="donate.subtitle">
                 See what organisations near you actually need,
                 choose what you want to give, and track your donation
                 until it reaches its destination.
@@ -304,14 +297,14 @@
             <div class="location-box">
                 <span>📍</span>
                 <div>
-                    <small>Your location</small>
-                    <strong>Bengaluru, Karnataka</strong>
+                    <small data-i18n="donate.yourLocation">Your location</small>
+                    <strong data-i18n="donate.defaultCity">Bengaluru, Karnataka</strong>
                 </div>
-                <button>Change</button>
+                <button data-i18n="donate.changeBtn">Change</button>
             </div>
 
-            <a href="ngo-portal.html" class="ngo-portal-cta">
-                NGO Login / Registration & Admin Verification →
+            <a href="ngo-portal.html" class="ngo-portal-cta" data-i18n="donate.ngoPortalCta">
+                NGO Login & Registration →
             </a>
 
         </div>
@@ -326,24 +319,24 @@
 
                     <div>
                         <h3>Sahaya Vidya Learning Trust</h3>
-                        <span class="verified">✓ Verified · Pre-Verified Demo Account</span>
+                        <span class="verified" data-i18n="ngo.verifiedDemo">✓ Verified · Pre-Verified Demo Account</span>
                     </div>
                 </div>
 
                 <p>Education & School Supplies</p>
 
                 <div class="need-box">
-                    <span>Currently needed</span>
+                    <span data-i18n="ngo.currentlyNeeded">Currently needed</span>
 
                     <div class="needs">
-                        <b>📚 100 Books</b>
-                        <b>👕 40 Clothes</b>
+                        <b>📚 100</b>
+                        <b>👕 40</b>
                     </div>
                 </div>
 
                 <div class="ngo-bottom">
-                    <span>📍 Bengaluru · 3.8 km away</span>
-                    <button onclick="event.stopPropagation(); openDonation('demo-sahaya-vidya')">Donate</button>
+                    <span>📍 Bengaluru · 3.8 km</span>
+                    <button onclick="event.stopPropagation(); openDonation('demo-sahaya-vidya')" data-i18n="ngo.donateBtn">Donate</button>
                 </div>
 
             </div>
@@ -356,24 +349,24 @@
 
                     <div>
                         <h3>Namma Aasha Community Foundation</h3>
-                        <span class="verified">✓ Verified · Pre-Verified Demo Account</span>
+                        <span class="verified" data-i18n="ngo.verifiedDemo">✓ Verified · Pre-Verified Demo Account</span>
                     </div>
                 </div>
 
                 <p>Youth Literacy & Winter Care</p>
 
                 <div class="need-box">
-                    <span>Currently needed</span>
+                    <span data-i18n="ngo.currentlyNeeded">Currently needed</span>
 
                     <div class="needs">
-                        <b>📚 85 Books</b>
-                        <b>👕 45 Clothes</b>
+                        <b>📚 85</b>
+                        <b>👕 45</b>
                     </div>
                 </div>
 
                 <div class="ngo-bottom">
-                    <span>📍 Bengaluru · 6.4 km away</span>
-                    <button onclick="event.stopPropagation(); openDonation('demo-namma-aasha')">Donate</button>
+                    <span>📍 Bengaluru · 6.4 km</span>
+                    <button onclick="event.stopPropagation(); openDonation('demo-namma-aasha')" data-i18n="ngo.donateBtn">Donate</button>
                 </div>
 
             </div>
@@ -386,24 +379,24 @@
 
                     <div>
                         <h3>Haritha Grama Seva Collective</h3>
-                        <span class="verified">✓ Verified · Pre-Verified Demo Account</span>
+                        <span class="verified" data-i18n="ngo.verifiedDemo">✓ Verified · Pre-Verified Demo Account</span>
                     </div>
                 </div>
 
                 <p>Rural Libraries & Clothing Drives</p>
 
                 <div class="need-box">
-                    <span>Currently needed</span>
+                    <span data-i18n="ngo.currentlyNeeded">Currently needed</span>
 
                     <div class="needs">
-                        <b>📚 110 Books</b>
-                        <b>👕 55 Clothes</b>
+                        <b>📚 110</b>
+                        <b>👕 55</b>
                     </div>
                 </div>
 
                 <div class="ngo-bottom">
-                    <span>📍 Mysuru · 9.2 km away</span>
-                    <button onclick="event.stopPropagation(); openDonation('demo-haritha-grama')">Donate</button>
+                    <span>📍 Mysuru · 9.2 km</span>
+                    <button onclick="event.stopPropagation(); openDonation('demo-haritha-grama')" data-i18n="ngo.donateBtn">Donate</button>
                 </div>
 
             </div>
@@ -416,24 +409,24 @@
 
                     <div>
                         <h3>Uday Kiran Child Welfare Society</h3>
-                        <span class="verified">✓ Verified · Pre-Verified Demo Account</span>
+                        <span class="verified" data-i18n="ngo.verifiedDemo">✓ Verified · Pre-Verified Demo Account</span>
                     </div>
                 </div>
 
                 <p>Children's Shelters & Study Kits</p>
 
                 <div class="need-box">
-                    <span>Currently needed</span>
+                    <span data-i18n="ngo.currentlyNeeded">Currently needed</span>
 
                     <div class="needs">
-                        <b>📚 70 Books</b>
-                        <b>👕 35 Clothes</b>
+                        <b>📚 70</b>
+                        <b>👕 35</b>
                     </div>
                 </div>
 
                 <div class="ngo-bottom">
-                    <span>📍 Chennai · 11.5 km away</span>
-                    <button onclick="event.stopPropagation(); openDonation('demo-uday-kiran')">Donate</button>
+                    <span>📍 Chennai · 11.5 km</span>
+                    <button onclick="event.stopPropagation(); openDonation('demo-uday-kiran')" data-i18n="ngo.donateBtn">Donate</button>
                 </div>
 
             </div>
@@ -450,11 +443,11 @@
 
     <div class="section-heading centered">
 
-        <span class="eyebrow">FULL TRANSPARENCY</span>
+        <span class="eyebrow" data-i18n="tracking.eyebrow">FULL TRANSPARENCY</span>
 
-        <h2>Know where your donation goes.</h2>
+        <h2 data-i18n="tracking.heading">Know where your donation goes.</h2>
 
-        <p>
+        <p data-i18n="tracking.subtitle">
             Every donation can be tracked from pickup to delivery.
         </p>
 
@@ -465,11 +458,11 @@
 
         <div class="tracking-header">
             <div>
-                <span>DONATION #GWP1048</span>
-                <h3>12 Books → Rural Development Trust</h3>
+                <span data-i18n="tracking.badge">DONATION #GWP1048</span>
+                <h3 data-i18n="tracking.title">12 Books → Rural Development Trust</h3>
             </div>
 
-            <span class="status-pill">● Delivered</span>
+            <span class="status-pill" data-i18n="tracking.status">● Delivered</span>
         </div>
 
 
@@ -479,8 +472,8 @@
                 <div class="timeline-icon">✓</div>
 
                 <div>
-                    <strong>Donation created</strong>
-                    <small>Your donation request was accepted.</small>
+                    <strong data-i18n="tracking.step1Title">Donation created</strong>
+                    <small data-i18n="tracking.step1Desc">Your donation request was accepted.</small>
                 </div>
             </div>
 
@@ -492,8 +485,8 @@
                 <div class="timeline-icon">✓</div>
 
                 <div>
-                    <strong>Volunteer assigned</strong>
-                    <small>A verified volunteer is transporting it.</small>
+                    <strong data-i18n="tracking.step2Title">Volunteer assigned</strong>
+                    <small data-i18n="tracking.step2Desc">A verified volunteer is transporting it.</small>
                 </div>
             </div>
 
@@ -505,8 +498,8 @@
                 <div class="timeline-icon">✓</div>
 
                 <div>
-                    <strong>OTP verified</strong>
-                    <small>Delivery was confirmed securely.</small>
+                    <strong data-i18n="tracking.step3Title">OTP verified</strong>
+                    <small data-i18n="tracking.step3Desc">Delivery was confirmed securely.</small>
                 </div>
             </div>
 
@@ -518,8 +511,8 @@
                 <div class="timeline-icon">✓</div>
 
                 <div>
-                    <strong>Proof uploaded</strong>
-                    <small>Photo/video proof received.</small>
+                    <strong data-i18n="tracking.step4Title">Proof uploaded</strong>
+                    <small data-i18n="tracking.step4Desc">Photo/video proof received.</small>
                 </div>
             </div>
 
@@ -535,16 +528,16 @@
 
     <div class="impact-content">
 
-        <span class="eyebrow">YOUR IMPACT</span>
+        <span class="eyebrow" data-i18n="impact.eyebrow">YOUR IMPACT</span>
 
-        <h2>Small actions add up.</h2>
+        <h2 data-i18n="impact.heading">Small actions add up.</h2>
 
-        <p>
+        <p data-i18n="impact.subtitle">
             Every item you give, sell, buy or deliver helps
             build a more circular and caring community.
         </p>
 
-        <button class="white-btn" onclick="openLogin()">
+        <button class="white-btn" onclick="openLogin()" data-i18n="impact.cta">
             Start making an impact →
         </button>
 
@@ -554,7 +547,7 @@
     <div class="impact-dashboard">
 
         <div class="impact-number">
-            <span>Your impact points</span>
+            <span data-i18n="impact.pointsLabel">Your impact points</span>
             <strong>1,280</strong>
         </div>
 
@@ -563,25 +556,25 @@
             <div>
                 <span>📚</span>
                 <strong>34</strong>
-                <small>Books donated</small>
+                <small data-i18n="impact.booksDonated">Books donated</small>
             </div>
 
             <div>
                 <span>👕</span>
                 <strong>18</strong>
-                <small>Clothes donated</small>
+                <small data-i18n="impact.clothesDonated">Clothes donated</small>
             </div>
 
             <div>
                 <span>🚲</span>
                 <strong>7</strong>
-                <small>Deliveries helped</small>
+                <small data-i18n="impact.deliveriesHelped">Deliveries helped</small>
             </div>
 
             <div>
                 <span>💚</span>
                 <strong>59</strong>
-                <small>People impacted</small>
+                <small data-i18n="impact.peopleImpacted">People impacted</small>
             </div>
 
         </div>
@@ -602,35 +595,26 @@
 
         <div class="volunteer-content">
 
-            <span class="eyebrow">MOVE KINDNESS</span>
+            <span class="eyebrow" data-i18n="volunteer.eyebrow">MOVE KINDNESS</span>
 
-            <h2>Got some time? Become someone's connection.</h2>
+            <h2 data-i18n="volunteer.heading">Got some time? Become someone's connection.</h2>
 
-            <p>
+            <p data-i18n="volunteer.subtitle">
                 Help transport donations from people who want to give
                 to organisations that need them.
             </p>
 
             <div class="volunteer-points">
 
-                <div>
-                    <span>✓</span>
-                    Choose deliveries near you
-                </div>
+                <div data-i18n-tail="volunteer.point1"><span>✓</span> Choose deliveries near you</div>
 
-                <div>
-                    <span>✓</span>
-                    Receive delivery details
-                </div>
+                <div data-i18n-tail="volunteer.point2"><span>✓</span> Receive delivery details</div>
 
-                <div>
-                    <span>✓</span>
-                    Verify delivery with OTP
-                </div>
+                <div data-i18n-tail="volunteer.point3"><span>✓</span> Verify delivery with OTP</div>
 
             </div>
 
-            <button class="primary-btn" onclick="joinVolunteer()">
+            <button class="primary-btn" onclick="joinVolunteer()" data-i18n="volunteer.cta">
                 Become a Volunteer →
             </button>
 
@@ -646,11 +630,11 @@
 
     <div class="section-heading centered">
 
-        <span class="eyebrow">BUILT ON TRUST</span>
+        <span class="eyebrow" data-i18n="safety.eyebrow">BUILT ON TRUST</span>
 
-        <h2>Giving should feel safe.</h2>
+        <h2 data-i18n="safety.heading">Giving should feel safe.</h2>
 
-        <p>
+        <p data-i18n="safety.subtitle">
             We are designing every step around transparency and verification.
         </p>
 
@@ -661,26 +645,26 @@
 
         <div class="safety-card">
             <span>🔐</span>
-            <h3>User Verification</h3>
-            <p>Phone and email verification helps keep accounts trustworthy.</p>
+            <h3 data-i18n="safety.card1Title">User Verification</h3>
+            <p data-i18n="safety.card1Desc">Phone and email verification helps keep accounts trustworthy.</p>
         </div>
 
         <div class="safety-card">
             <span>✓</span>
-            <h3>NGO Verification</h3>
-            <p>Organisations can be verified using official documentation.</p>
+            <h3 data-i18n="safety.card2Title">NGO Verification</h3>
+            <p data-i18n="safety.card2Desc">Organisations can be verified using official documentation.</p>
         </div>
 
         <div class="safety-card">
             <span>🤖</span>
-            <h3>AI Moderation</h3>
-            <p>Uploaded content can be checked for unsafe or inappropriate material.</p>
+            <h3 data-i18n="safety.card3Title">AI Moderation</h3>
+            <p data-i18n="safety.card3Desc">Uploaded content can be checked for unsafe or inappropriate material.</p>
         </div>
 
         <div class="safety-card">
             <span>📦</span>
-            <h3>Secure Delivery</h3>
-            <p>OTP confirmation and proof help confirm successful deliveries.</p>
+            <h3 data-i18n="safety.card4Title">Secure Delivery</h3>
+            <p data-i18n="safety.card4Desc">OTP confirmation and proof help confirm successful deliveries.</p>
         </div>
 
     </div>
@@ -694,20 +678,17 @@
     <div class="sell-container">
 
         <div>
-            <span class="eyebrow">SELL & REUSE</span>
+            <span class="eyebrow" data-i18n="sell.eyebrow">SELL & REUSE</span>
 
-            <h2>
-                Your old things might be
-                <span>someone else's treasure.</span>
-            </h2>
+            <h2 data-i18n-lead="sell.titleLead">Your old things might be <span data-i18n="sell.titleHighlight">someone else's treasure.</span></h2>
 
-            <p>
+            <p data-i18n="sell.subtitle">
                 List books and clothes you no longer need.
                 Earn money while giving useful items another chance.
             </p>
         </div>
 
-        <button class="primary-btn" onclick="openSell()">
+        <button class="primary-btn" onclick="openSell()" data-i18n="sell.cta">
             List an Item +
         </button>
 
@@ -728,7 +709,7 @@
                 <span>Give<span>With</span>Purpose</span>
             </a>
 
-            <p>
+            <p data-i18n="footer.desc">
                 A community marketplace for giving,
                 reusing and creating meaningful impact.
             </p>
@@ -739,19 +720,19 @@
         <div class="footer-links">
 
             <div>
-                <h4>Explore</h4>
-                <a href="#marketplace">Marketplace</a>
-                <a href="#donate">Donate</a>
-                <a href="#sell">Sell</a>
-                <a href="#volunteer">Volunteer</a>
+                <h4 data-i18n="footer.explore">Explore</h4>
+                <a href="#marketplace" data-i18n="footer.marketplace">Marketplace</a>
+                <a href="#donate" data-i18n="footer.donate">Donate</a>
+                <a href="#sell" data-i18n="footer.sell">Sell</a>
+                <a href="#volunteer" data-i18n="footer.volunteer">Volunteer</a>
             </div>
 
             <div>
-                <h4>Platform</h4>
-                <a href="#">About us</a>
-                <a href="#">How it works</a>
-                <a href="#">Safety</a>
-                <a href="#">Contact</a>
+                <h4 data-i18n="footer.platform">Platform</h4>
+                <a href="#" data-i18n="footer.about">About us</a>
+                <a href="#" data-i18n="footer.howItWorks">How it works</a>
+                <a href="#" data-i18n="footer.safety">Safety</a>
+                <a href="#" data-i18n="footer.contact">Contact</a>
             </div>
 
         </div>
@@ -760,8 +741,8 @@
 
 
     <div class="footer-bottom">
-        <span>© 2026 GiveWithPurpose</span>
-        <span>Made with purpose ♡</span>
+        <span data-i18n="footer.copyright">© 2026 GiveWithPurpose</span>
+        <span data-i18n="footer.madeWith">Made with purpose ♡</span>
     </div>
 
 </footer>
@@ -772,28 +753,28 @@
     <div class="modal-box">
         <button class="close-btn" onclick="closeModal('loginModal')">×</button>
         <div class="modal-icon">♡</div>
-        <h2>Join GiveWithPurpose</h2>
-        <p>Create an account to donate, buy and sell.</p>
+        <h2 data-i18n="modal.joinTitle">Join GiveWithPurpose</h2>
+        <p data-i18n="modal.joinSub">Create an account to donate, buy and sell.</p>
 
         <form id="signupForm">
-            <input type="text" id="name" placeholder="Your name" required>
-            <input type="email" id="email" placeholder="Email address" required>
-            <input type="password" id="password" placeholder="Password (min 6 characters)" required>
-            <input type="text" id="city" placeholder="City" required>
-            <button type="submit" class="primary-btn full-btn">Sign up →</button>
+            <input type="text" id="name" placeholder="Your name" data-i18n-placeholder="modal.namePh" required>
+            <input type="email" id="email" placeholder="Email address" data-i18n-placeholder="modal.emailPh" required>
+            <input type="password" id="password" placeholder="Password (min 6 characters)" data-i18n-placeholder="modal.passwordMinPh" required>
+            <input type="text" id="city" placeholder="City" data-i18n-placeholder="modal.cityPh" required>
+            <button type="submit" class="primary-btn full-btn" data-i18n="modal.signupBtn">Sign up →</button>
         </form>
 
         <form id="loginForm">
-            <h3>Already have an account?</h3>
-            <input type="email" id="loginEmail" placeholder="Email" required>
-            <input type="password" id="loginPassword" placeholder="Password" required>
+            <h3 data-i18n="modal.alreadyAccount">Already have an account?</h3>
+            <input type="email" id="loginEmail" placeholder="Email" data-i18n-placeholder="modal.loginEmailPh" required>
+            <input type="password" id="loginPassword" placeholder="Password" data-i18n-placeholder="modal.loginPasswordPh" required>
             <p style="text-align: right; margin: 5px 0 12px;">
     <a href="#" onclick="resetPassword(); return false;"
-       style="color: #245c43; font-size: 13px;">
+       style="color: #245c43; font-size: 13px;" data-i18n="modal.forgotPassword">
         Forgot Password?
     </a>
 </p>
-            <button type="submit" class="primary-btn full-btn">Log in →</button>
+            <button type="submit" class="primary-btn full-btn" data-i18n="modal.loginBtn">Log in →</button>
             <p id="loginMsg"></p>
         </form>
     </div>
@@ -809,24 +790,24 @@
 
         <div class="modal-icon green-icon">💚</div>
 
-        <h2>Make a donation</h2>
+        <h2 data-i18n="modal.donateTitle">Make a donation</h2>
 
-        <p>Tell us what you would like to donate.</p>
+        <p data-i18n="modal.donateSub">Tell us what you would like to donate.</p>
 
         <select id="donationType">
-            <option>Books</option>
-            <option>Clothes</option>
-            <option>Books & Clothes</option>
+            <option value="Books" data-i18n="modal.optBooks">Books</option>
+            <option value="Clothes" data-i18n="modal.optClothes">Clothes</option>
+            <option value="Books & Clothes" data-i18n="modal.optBooksClothes">Books & Clothes</option>
         </select>
 
-        <input type="number" id="donationQuantity" placeholder="Quantity (min 1)" min="1" step="1" required>
+        <input type="number" id="donationQuantity" placeholder="Quantity (min 1)" data-i18n-placeholder="modal.qtyPh" min="1" step="1" required>
 
         <select id="donationDelivery">
-            <option>Volunteer pickup</option>
-            <option>I will deliver</option>
+            <option value="Volunteer pickup" data-i18n="modal.optVolunteerPickup">Volunteer pickup</option>
+            <option value="I will deliver" data-i18n="modal.optDeliver">I will deliver</option>
         </select>
 
-        <button class="primary-btn full-btn" onclick="submitDonation()">
+        <button class="primary-btn full-btn" onclick="submitDonation()" data-i18n="modal.donateContinue">
             Continue with donation →
         </button>
 
@@ -853,33 +834,42 @@
 
         <div class="modal-icon">🏷️</div>
 
-        <h2>List an item</h2>
+        <h2 data-i18n="modal.sellTitle">List an item</h2>
 
-        <p>Give your unused item a new owner.</p>
+        <p data-i18n="modal.sellSub">Give your unused item a new owner.</p>
 
-       <input id="sellTitle" type="text" placeholder="Item name">
+       <input id="sellTitle" type="text" placeholder="Item name" data-i18n-placeholder="modal.sellNamePh">
 
 <select id="sellCategory">
-    <option>Book</option>
-    <option>Clothes</option>
+    <option value="Book" data-i18n="modal.optBook">Book</option>
+    <option value="Clothes" data-i18n="modal.optClothes">Clothes</option>
 </select>
 
-<input id="sellPrice" type="number" placeholder="Price in ₹">
+<input id="sellPrice" type="number" placeholder="Price in ₹" data-i18n-placeholder="modal.sellPricePh">
 
 <textarea id="sellDescription"
-    placeholder="Describe your item"></textarea>
+    placeholder="Describe your item" data-i18n-placeholder="modal.sellDescPh"></textarea>
 
 <select id="sellCondition">
-    <option value="">Select condition</option>
-    <option value="New">New</option>
-    <option value="Like New">Like New</option>
-    <option value="Good">Good</option>
-    <option value="Fair">Fair</option>
+    <option value="" data-i18n="modal.selectCondition">Select condition</option>
+    <option value="New" data-i18n="modal.condNew">New</option>
+    <option value="Like New" data-i18n="modal.condLikeNew">Like New</option>
+    <option value="Good" data-i18n="modal.condGood">Good</option>
+    <option value="Fair" data-i18n="modal.condFair">Fair</option>
 </select>
 
-<input id="sellPhone" type="tel" placeholder="Contact phone (optional)">
-<input type="file" id="sellPhoto" accept="image/*">
-        <button class="primary-btn full-btn" onclick="submitSell()">
+<input id="sellPhone" type="tel" placeholder="Contact phone (optional)" data-i18n-placeholder="modal.sellPhonePh">
+<div class="sell-photo-field">
+    <label for="sellPhoto" class="sell-photo-label" data-i18n="sell.photoLabel">Item Photo (AI Safety Checked)</label>
+    <input type="file" id="sellPhoto" accept="image/jpeg,image/png,image/webp,image/gif">
+    <p class="sell-photo-hint" data-i18n="sell.photoHint">Uploaded images are automatically checked by AI moderation to keep our community safe.</p>
+    <div id="sellPhotoPreviewWrap" class="sell-photo-preview-wrap">
+        <img id="sellPhotoPreview" class="sell-photo-preview" alt="Item preview">
+        <button type="button" id="sellPhotoClearBtn" class="sell-photo-clear" data-i18n="sell.removePhoto">Remove photo</button>
+    </div>
+    <div id="sellPhotoModerationStatus" class="moderation-status" role="status" aria-live="polite"></div>
+</div>
+        <button id="sellSubmitBtn" class="primary-btn full-btn" onclick="submitSell()" data-i18n="modal.sellBtn">
             List item →
         </button>
 
@@ -891,11 +881,12 @@
  <div class="modal" id="profileModal">
   <div class="modal-box profile-box">
     <button class="close-btn" onclick="closeModal('profileModal')">×</button>
-    <div id="profileBody">Loading...</div>
+    <div id="profileBody" data-i18n="modal.loading">Loading...</div>
   </div>
 </div>
 
 <script src="demo-ngos.js"></script>
+<script src="i18n.js"></script>
 <script src="script.js"></script>
 <script type="module" src="signup.js"></script>
 <script type="module" src="app.js"></script>

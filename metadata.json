@@ -1,0 +1,8 @@
+{
+  "name": "GiveWithPurpose",
+  "description": "Community marketplace and NGO donation platform for buying, selling, and donating pre-loved books and clothes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
