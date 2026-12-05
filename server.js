@@ -272,26 +272,45 @@ app.post("/api/moderate-image", async (req, res) => {
       flaggedCategories,
       reason
     });
+  
   } catch (err) {
     const status = Number(err?.status || err?.code || 0);
     const msg = String(err?.message || "");
-    if (status === 403 || status === 400 || msg.includes("API_KEY_INVALID") || msg.includes("PERMISSION_DENIED")) {
+
+    // Print the actual Gemini error in Render logs
+    console.error("[moderate-image] Gemini API error:", {
+      name: err?.name,
+      status,
+      code: err?.code,
+      message: msg,
+      cause: err?.cause?.message
+    });
+
+    if (
+      status === 403 ||
+      status === 400 ||
+      msg.includes("API_KEY_INVALID") ||
+      msg.includes("PERMISSION_DENIED")
+    ) {
       return res.status(502).json({
         approved: false,
-        error: "Gemini API key is invalid or lacks permission. Please verify GEMINI_API_KEY in Settings > Secrets."
+        error: "Gemini API key is invalid or lacks permission."
       });
     }
+
     if (status === 429 || msg.includes("RESOURCE_EXHAUSTED")) {
       return res.status(429).json({
         approved: false,
-        error: "AI moderation quota is temporarily exhausted. Please try again shortly."
+        error: "AI moderation quota is temporarily exhausted."
       });
     }
+
     return res.status(502).json({
       approved: false,
-      error: "AI image moderation service failed temporarily. Please try again."
+      error: "AI image moderation service failed temporarily."
     });
   }
+
 });
 
 app.get("/api/admin/status", (_req, res) => {
